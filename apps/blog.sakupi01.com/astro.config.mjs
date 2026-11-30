@@ -28,6 +28,42 @@ import { remarkFigureCaption } from "./src/remark/remark-figure-caption";
 
 const cache = remarkEmbedderCache(".cache/remark-embedder.json");
 
+// `check:typecheck` sets this so its result never depends on third-party sites. A dead embed or
+// link card then fails `astro build` instead, which is where the rendered articles are checked.
+const skipRemoteFetch = process.env.BLOG_SKIP_REMOTE_FETCH === "1";
+
+const remoteFetchPlugins = [
+  [
+    // @ts-expect-error wip
+    remarkEmbedder.default,
+    {
+      cache,
+      transformers: [
+        [
+          // @ts-expect-error wip
+          oembedTransformer.default,
+          ({ provider }) => {
+            const name = provider?.provider_name?.toLowerCase() ?? "";
+            if (name === "twitter" || name === "x") {
+              return { params: { maxwidth: 600, align: "center" } };
+            }
+            return { params: { maxwidth: 800 } };
+          },
+        ],
+        CodeSandboxTransformer,
+      ],
+      handleHTML,
+    },
+  ],
+  [
+    remarkLinkCard,
+    {
+      cache: true,
+      shortenUrl: true,
+    },
+  ],
+];
+
 export default defineConfig({
   site: `${origins.blog}/`,
   // Keep pre-v7 whitespace handling; the v7 default "jsx" drops whitespace around inline elements.
@@ -42,35 +78,7 @@ export default defineConfig({
     },
     processor: unified({
       remarkPlugins: [
-        [
-          // @ts-expect-error wip
-          remarkEmbedder.default,
-          {
-            cache,
-            transformers: [
-              [
-                // @ts-expect-error wip
-                oembedTransformer.default,
-                ({ provider }) => {
-                  const name = provider?.provider_name?.toLowerCase() ?? "";
-                  if (name === "twitter" || name === "x") {
-                    return { params: { maxwidth: 600, align: "center" } };
-                  }
-                  return { params: { maxwidth: 800 } };
-                },
-              ],
-              CodeSandboxTransformer,
-            ],
-            handleHTML,
-          },
-        ],
-        [
-          remarkLinkCard,
-          {
-            cache: true,
-            shortenUrl: true,
-          },
-        ],
+        ...(skipRemoteFetch ? [] : remoteFetchPlugins),
         remarkGfm,
         remarkBreaks,
         remarkDirective,
