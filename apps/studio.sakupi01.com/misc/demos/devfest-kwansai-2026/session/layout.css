@@ -122,8 +122,6 @@ Layout: セッションページ (session/index.html)。
   @supports (frame-sizing: content-height) {
     .feedback-frame {
       block-size: auto;
-
-      /* stylelint-disable-next-line property-no-unknown -- frame-sizing (Chrome 154) は stylelint の辞書にまだない */
       frame-sizing: content-height;
     }
   }
@@ -138,7 +136,6 @@ Layout: セッションページ (session/index.html)。
 @supports (corner-shape: squircle) {
   .session-page .session-detail {
     border-radius: var(--s-border-radius-lg);
-    /* stylelint-disable-next-line property-no-unknown -- corner-shape は stylelint の辞書にまだない */
     corner-shape: squircle;
   }
 }

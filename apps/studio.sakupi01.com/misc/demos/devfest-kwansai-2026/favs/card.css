@@ -3,7 +3,7 @@
 session-card style
 ----------------------------------------------------------------------------
 */
-/* stylelint-disable declaration-property-value-no-unknown, unit-allowed-list, custom-property-no-missing-var-function, selector-type-no-unknown */
+/* stylelint-disable declaration-property-value-no-unknown, unit-allowed-list, custom-property-no-missing-var-function */
 
 /* -------------------------------------------------------------------------
    Document side (light DOM)
@@ -115,7 +115,6 @@ session-card {
 @supports (corner-shape: squircle) {
   session-card .session-link::after {
     border-radius: var(--s-border-radius-lg);
-    /* stylelint-disable-next-line property-no-unknown -- corner-shape は stylelint の辞書にまだない */
     corner-shape: squircle;
   }
 }
@@ -228,7 +227,6 @@ session-card:not(:defined) {
 @supports (corner-shape: squircle) {
   :host {
     border-radius: var(--s-border-radius-lg);
-    /* stylelint-disable-next-line property-no-unknown -- corner-shape は stylelint の辞書にまだない */
     corner-shape: squircle;
   }
 }

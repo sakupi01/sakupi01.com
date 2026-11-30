@@ -74,7 +74,6 @@ Layout: タイムテーブル (timetable/index.html)。
     font-variant-numeric: tabular-nums;
   }
 
-  /* stylelint-disable-next-line selector-type-no-unknown -- selectedcontent は stylelint の辞書にまだない */
   selectedcontent {
     align-items: center;
     display: flex;
@@ -82,7 +81,6 @@ Layout: タイムテーブル (timetable/index.html)。
     gap: var(--s-space-gap-xs);
   }
 
-  /* stylelint-disable-next-line selector-type-no-unknown -- selectedcontent は stylelint の辞書にまだない */
   selectedcontent .opening {
     display: none;
   }
@@ -179,7 +177,6 @@ Layout: タイムテーブル (timetable/index.html)。
   }
 
   /* リンクを grid にするとハートの float を回り込めないので、ハートはセルの右上に置き、タイトルの横を空ける */
-  /* stylelint-disable-next-line selector-type-no-unknown -- like-button は custom element の名前 */
   td.session like-button {
     inset-block-start: 0;
     inset-inline-end: 0;
@@ -244,12 +241,10 @@ Layout: タイムテーブル (timetable/index.html)。
     td,
     .session-link {
       border-radius: var(--s-border-radius-lg);
-      /* stylelint-disable-next-line property-no-unknown -- corner-shape は stylelint の辞書にまだない */
       corner-shape: squircle;
     }
 
     td.break {
-      /* stylelint-disable-next-line property-no-unknown -- corner-shape は stylelint の辞書にまだない */
       corner-shape: scoop;
     }
   }

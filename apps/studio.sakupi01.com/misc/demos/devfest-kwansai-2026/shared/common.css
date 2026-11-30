@@ -36,7 +36,6 @@ Common: 2 ページ以上で使う部品。
   margin: 0.5em 0 0;
 }
 
-/* stylelint-disable-next-line selector-type-no-unknown -- session-item は custom element の名前 */
 session-item {
   display: contents;
 }
@@ -50,7 +49,6 @@ session-item {
   object-fit: cover;
 }
 
-/* stylelint-disable-next-line selector-type-no-unknown -- like-button は custom element の名前 */
 like-button {
   float: inline-end;
   padding: var(--s-space-layout-box);
