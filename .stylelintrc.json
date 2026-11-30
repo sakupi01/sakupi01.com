@@ -84,7 +84,11 @@
     ],
     "selector-type-no-unknown": [
       true,
-      { "ignoreTypes": ["left", "right", "baseline-status"] }
+      {
+        "ignore": ["custom-elements"],
+        "ignoreTypes": ["left", "right", "selectedcontent", "/^--/"],
+        "reportDisables": true
+      }
     ],
     "selector-pseudo-class-no-unknown": [
       true,
@@ -105,8 +109,13 @@
           "scroll-target-group",
           "text-fit",
           "border-shape",
-          "frame-sizing"
-        ]
+          "frame-sizing",
+          "corner-shape",
+          "rule",
+          "rule-visibility-items",
+          "text-decoration-inset"
+        ],
+        "reportDisables": true
       }
     ],
     "declaration-property-value-no-unknown": [

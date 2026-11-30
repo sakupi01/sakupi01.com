@@ -5,8 +5,6 @@ Layout: お気に入り (favs/index.html)。
 ----------------------------------------------------------------------------
 */
 
-/* stylelint-disable selector-type-no-unknown -- session-card は custom element の名前 */
-
 .favs-page {
   header {
     padding: var(--s-space-layout-lg);
@@ -30,9 +28,7 @@ Layout: お気に入り (favs/index.html)。
     rule-visibility-items: between で、隙間の両側にカードがあるところだけに引く。
     お気に入りが増えると、隣り合うカードが増えた分だけ線も増える (空いている列や、列の下の余白には引かない)
     */
-    /* stylelint-disable-next-line property-no-unknown -- rule は stylelint の辞書にまだない */
     rule: var(--s-border-width-base) dashed var(--s-color-border-strong);
-    /* stylelint-disable-next-line property-no-unknown -- rule-visibility-items は stylelint の辞書にまだない */
     rule-visibility-items: between;
   }
 
