@@ -4,6 +4,7 @@ export {
   emailHref,
   origins,
   profile,
+  profileLinks,
   repository,
   socialLinks,
 } from "./data/profile";

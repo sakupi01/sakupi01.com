@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
+import { CONTENT_SIGNAL } from "@sakupi01/agent-ready/negotiation";
 
 const dist = new URL("../dist/", import.meta.url);
 const app = new URL("../", import.meta.url);
@@ -316,18 +317,13 @@ test("the Markdown 404 offers absolute recovery links", async () => {
 test("robots, static headers and the Worker declare one content policy", async () => {
   const robots = await readDist("robots.txt");
   const headers = await readDist("_headers");
-  const negotiation = await readFile(
-    new URL("../../packages/agent-ready/src/negotiation.ts", app),
-    "utf8"
-  );
-
   assert.ok(robots.includes(`Content-Signal: ${contentSignal}`));
   assert.match(robots, /User-agent: __usage_ai-training\s+Disallow: \//);
   // Google reads the shared token as a Google-Extended opt-out, which would
   // also end citations in Gemini, unless the site names Google-Extended.
   assert.match(robots, /^User-agent: Google-Extended\nAllow: \/$/m);
   assert.ok(headers.includes(`Content-Signal: ${contentSignal}`));
-  assert.ok(negotiation.includes(`"${contentSignal}"`));
+  assert.equal(CONTENT_SIGNAL, contentSignal);
 });
 
 test("static headers describe each representation", async () => {

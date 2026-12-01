@@ -1,9 +1,8 @@
-import { origins, repository, socialLinks } from "@sakupi01/layout";
+import { origins, profileLinks, repository } from "@sakupi01/layout";
 import type { APIRoute } from "astro";
 import { site } from "../data/site";
 
-const profiles = socialLinks
-  .filter(({ href }) => !href.startsWith("mailto:"))
+const profiles = profileLinks
   .map(({ label, href }) => `- [${label}](${href})`)
   .join("\n");
 
