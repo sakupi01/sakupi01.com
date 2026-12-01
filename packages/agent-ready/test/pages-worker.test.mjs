@@ -118,6 +118,21 @@ test("an encoded path points to the page it serves, never to itself", async () =
   assert.equal(encoded404.headers.get("x-robots-tag"), "noindex");
 });
 
+test("a path that resolves to another host never becomes the canonical", async () => {
+  for (const path of ["//evil.example/index.md", "/%2Fevil.example/index.md"]) {
+    // Concatenated, not resolved: `new URL("//host/…", origin)` would change
+    // the host instead of keeping the double slash in the path.
+    const response = await worker.fetch(new globalThis.Request(origin + path), {
+      // Serve the file as if the assets had collapsed the leading slashes.
+      ASSETS: { fetch: async () => new globalThis.Response("# Home\n") },
+    });
+
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.has("link"), false, path);
+    assert.equal(response.headers.get("x-robots-tag"), "noindex", path);
+  }
+});
+
 test("a redirect passes through, and a 304 keeps the Markdown headers", async () => {
   const redirect = await worker.fetch(request("/index.md"), {
     ASSETS: {
