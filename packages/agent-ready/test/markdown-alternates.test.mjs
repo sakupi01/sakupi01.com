@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { htmlToMarkdown } from "../src/integrations/markdown-alternates.ts";
+import { htmlToMarkdown } from "../src/markdown-alternates.ts";
 
 const canonical = "https://blog.sakupi01.com/dev/articles/sample/";
 
