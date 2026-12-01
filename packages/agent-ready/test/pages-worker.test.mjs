@@ -7,8 +7,9 @@ const contentSignal = "ai-train=no, search=yes, ai-input=yes";
 const worker = createPagesWorker({ origin });
 
 /**
- * Stands in for the Pages assets binding: a path outside `files` answers with
- * the HTML 404 page and status 404, as Pages does.
+ * Stands in for the Pages assets binding: it looks paths up decoded, and a
+ * path outside `files` answers with the HTML 404 page and status 404, as Pages
+ * does.
  */
 function assets(files) {
   const requested = [];
@@ -19,7 +20,7 @@ function assets(files) {
         input instanceof globalThis.Request ? input.url : input
       );
       requested.push(url.pathname);
-      const body = files[url.pathname];
+      const body = files[decodeURIComponent(url.pathname)];
       if (body !== undefined) {
         return new globalThis.Response(body, {
           status: 200,
@@ -85,7 +86,7 @@ test("an existing page's Markdown gets the worker's headers and canonical Link",
   }
 });
 
-test("a Markdown file that is not a page's index has no canonical Link", async () => {
+test("a Markdown file that is not a page's index is not indexed", async () => {
   const response = await worker.fetch(request("/404.md"), {
     ASSETS: assets(files),
   });
@@ -93,6 +94,56 @@ test("a Markdown file that is not a page's index has no canonical Link", async (
   assert.equal(response.status, 200);
   assertMarkdownHeaders(response);
   assert.equal(response.headers.has("link"), false);
+  assert.equal(response.headers.get("x-robots-tag"), "noindex");
+});
+
+test("an encoded path points to the page it serves, never to itself", async () => {
+  for (const [path, link] of [
+    ["/%70rivacy/index.md", `<${origin}/privacy/>; rel="canonical"`],
+    ["/privacy%2Findex.md", `<${origin}/privacy/>; rel="canonical"`],
+    ["/privacy/%69ndex.md", `<${origin}/privacy/>; rel="canonical"`],
+  ]) {
+    const response = await worker.fetch(request(path), {
+      ASSETS: assets(files),
+    });
+
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("link"), link, path);
+    assert.equal(response.headers.has("x-robots-tag"), false, path);
+  }
+
+  const encoded404 = await worker.fetch(request("/%34%30%34.md"), {
+    ASSETS: assets(files),
+  });
+  assert.equal(encoded404.headers.get("x-robots-tag"), "noindex");
+});
+
+test("a redirect passes through, and a 304 keeps the Markdown headers", async () => {
+  const redirect = await worker.fetch(request("/index.md"), {
+    ASSETS: {
+      fetch: async () =>
+        new globalThis.Response(null, {
+          status: 308,
+          headers: { Location: "/elsewhere/index.md" },
+        }),
+    },
+  });
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("location"), "/elsewhere/index.md");
+  assert.equal(redirect.headers.has("content-signal"), false);
+
+  const notModified = await worker.fetch(request("/index.md"), {
+    ASSETS: {
+      fetch: async () =>
+        new globalThis.Response(null, {
+          status: 304,
+          headers: { ETag: '"abc"' },
+        }),
+    },
+  });
+  assert.equal(notModified.status, 304);
+  assertMarkdownHeaders(notModified);
+  assert.equal(notModified.headers.get("etag"), '"abc"');
 });
 
 test("a missing .md path is a Markdown 404 whatever the request looks like", async () => {
@@ -119,7 +170,7 @@ test("HEAD gets the same headers without a body", async () => {
   await assertMarkdown404(missing, "");
 
   const existing = await worker.fetch(request("/index.md", {}, "HEAD"), {
-    ASSETS: assets({ ...files }),
+    ASSETS: assets(files),
   });
   assert.equal(existing.status, 200);
   assertMarkdownHeaders(existing);
