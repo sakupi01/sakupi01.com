@@ -8,6 +8,14 @@ interface Env {
   ASSETS: Assets;
 }
 
+function decodePath(pathname: string): string | null {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+}
+
 export interface PagesWorkerOptions {
   /** Origin of the HTML pages, without a trailing slash. */
   origin: string;
@@ -32,14 +40,18 @@ export function createPagesWorker({ origin }: PagesWorkerOptions) {
       if (asset.status === 404) {
         return (await markdownNotFound(env.ASSETS, request)) ?? asset;
       }
+      // A redirect is passed on as is; a 304 still needs the Markdown headers.
       if (asset.status >= 300 && asset.status !== 304) return asset;
 
       const headers = markdownHeaders(asset.headers);
+      // Pages looks assets up by the decoded path, so `/privacy%2Findex.md`
+      // serves `/privacy/index.md`; the canonical is decided on the same path.
+      const served = decodePath(pathname);
       // A page's Markdown is indexable only through the HTML URL it mirrors.
-      if (pathname.endsWith("/index.md")) {
-        const page = pathname.slice(0, -"index.md".length);
-        headers.set("Link", `<${origin}${page}>; rel="canonical"`);
-      } else if (pathname === "/404.md") {
+      if (served?.endsWith("/index.md")) {
+        const page = served.slice(0, -"index.md".length);
+        headers.set("Link", `<${new URL(page, origin).href}>; rel="canonical"`);
+      } else {
         headers.set("X-Robots-Tag", "noindex");
       }
       return new Response(asset.body, {
