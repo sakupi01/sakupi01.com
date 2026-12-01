@@ -1,0 +1,10 @@
+/*
+  Content-Signal: ai-train=no, search=yes, ai-input=yes
+  Strict-Transport-Security: max-age=63072000
+  Vary: Accept, Accept-Encoding
+
+/
+  Link: </llms.txt>; rel="describedby"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown"
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
