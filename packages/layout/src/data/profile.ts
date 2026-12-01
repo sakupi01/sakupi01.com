@@ -23,15 +23,21 @@ export const repository = {
 
 export const bugReportHref = `${repository.url}/pulls/new?template=bug_report.md&title=%5BBug%5D+Broken+page`;
 
-export const emailHref =
-  "mailto:saku@email.sakupi01.com?subject=Hi%20There!&body=Hi%20saku!%20I%20was%20looking%20at%20your%20blog%20and...";
+export const emailAddress = "saku@email.sakupi01.com";
 
-/** On The Web and the footer Social section. */
-export const socialLinks = [
+export const emailHref = `mailto:${emailAddress}?subject=Hi%20There!&body=Hi%20saku!%20I%20was%20looking%20at%20your%20blog%20and...`;
+
+/** Accounts on other services, without the e-mail link. */
+export const profileLinks = [
   { label: "X", href: "https://x.com/sakupi01/" },
   { label: "Bluesky", href: "https://bsky.app/profile/sakupi01.com/" },
   { label: "GitHub", href: "https://github.com/sakupi01/" },
   { label: "Codepen", href: "https://codepen.io/sakupi01/" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/sakupi01/" },
+] as const;
+
+/** On The Web and the footer Social section. */
+export const socialLinks = [
+  ...profileLinks,
   { label: "Email", href: emailHref },
 ] as const;

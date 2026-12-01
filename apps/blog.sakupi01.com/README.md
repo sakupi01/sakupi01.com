@@ -4,10 +4,10 @@ Astro で静的生成し、Cloudflare Workers Static Assets から配信する�
 
 ## 配信の仕組み
 
-- build 時に、全ページの HTML の隣へ Markdown を出力する（`index.html` に対して `index.md`）。実装は `src/integrations/markdown-alternates.ts`。
+- build 時に、全ページの HTML の隣へ Markdown を出力する（`index.html` に対して `index.md`）。実装は `packages/agent-ready` の `markdown-alternates.ts`。
 - `Accept: text/markdown` を送る request は、Cloudflare の URL Rewrite Rule が同じ directory の `index.md` へ振り替える。URL は変わらない。
 - 一致する静的ファイルがない request だけを `src/worker.ts` が受け、Markdown を求める client には Markdown の 404 を、それ以外には HTML の 404 を返す。
-- response header は `public/_headers` で設定する。Worker が返す 404 には適用されないため、同じ値を `src/worker.ts` にも書いている。
+- response header は `public/_headers` で設定する。Worker が返す 404 には適用されないため、同じ値を `packages/agent-ready` の `negotiation.ts` にも書いている。
 
 ## Local development
 
@@ -39,10 +39,12 @@ build には次の環境変数が必要。
 
 ## URL Rewrite Rule
 
+`sakupi01.com`（`apps/sakupi01.com`）と共有する 1 つの rule。
+
 - 条件:
 
   ```text
-  http.host eq "blog.sakupi01.com" and any(lower(http.request.headers["accept"][*])[*] contains "text/markdown") and ends_with(http.request.uri.path, "/")
+  http.host in {"blog.sakupi01.com" "sakupi01.com"} and any(lower(http.request.headers["accept"][*])[*] contains "text/markdown") and ends_with(http.request.uri.path, "/")
   ```
 
 - 書き換え後の Path（Dynamic）:

@@ -5,7 +5,7 @@ import BlogPostCard from "../../components/BlogPostCard.astro";
 import BaseLayout from "@sakupi01/layout/components/BaseLayout.astro";
 import { site } from "../../data/site";
 import { allPosts } from "../../utils/contents";
-import { markdownAlternateUrl } from "../../utils/markdownAlternateUrl";
+import { markdownAlternateUrl } from "@sakupi01/agent-ready/markdown-alternate-url";
 import { postUrl } from "../../utils/postUrl";
 
 // Opt in to responsive iframe sizing (frame-sizing) for the sakupi01.com embed.
@@ -27,7 +27,7 @@ const homeOrigin = new URL(import.meta.env.PUBLIC_HOME).origin;
     slot="head-extra"
     rel="alternate"
     type="text/markdown"
-    href={markdownAlternateUrl(Astro.url.pathname)}
+    href={markdownAlternateUrl(Astro.url.pathname, site.url)}
   />
   <script is:inline slot="head-extra">
     // Web fonts can change the content height after the initial sizing.
