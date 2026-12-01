@@ -48,9 +48,13 @@ export function createPagesWorker({ origin }: PagesWorkerOptions) {
       // serves `/privacy/index.md`; the canonical is decided on the same path.
       const served = decodePath(pathname);
       // A page's Markdown is indexable only through the HTML URL it mirrors.
-      if (served?.endsWith("/index.md")) {
-        const page = served.slice(0, -"index.md".length);
-        headers.set("Link", `<${new URL(page, origin).href}>; rel="canonical"`);
+      // A path such as `//host/index.md` would resolve to another origin, so
+      // only a canonical on this site's origin is accepted.
+      const canonical = served?.endsWith("/index.md")
+        ? new URL(served.slice(0, -"index.md".length), origin)
+        : undefined;
+      if (canonical?.origin === new URL(origin).origin) {
+        headers.set("Link", `<${canonical.href}>; rel="canonical"`);
       } else {
         headers.set("X-Robots-Tag", "noindex");
       }
