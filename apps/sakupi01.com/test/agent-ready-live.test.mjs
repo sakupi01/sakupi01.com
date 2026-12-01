@@ -126,7 +126,12 @@ function assertMarkdown(response, status) {
 /** An existing page as Markdown: indexable through its HTML URL only. */
 function assertMarkdownPage(response, pagePath) {
   assertMarkdown(response, 200);
-  assert.equal(response.headers.has("x-robots-tag"), false);
+  // Pages adds `noindex` to everything on a preview deployment.
+  if (mode === "preview") {
+    assert.equal(response.headers.get("x-robots-tag"), "noindex");
+  } else {
+    assert.equal(response.headers.has("x-robots-tag"), false);
+  }
   assert.ok(
     (response.headers.get("link") ?? "").includes(
       `<${canonicalOrigin}${pagePath}>; rel="canonical"`
