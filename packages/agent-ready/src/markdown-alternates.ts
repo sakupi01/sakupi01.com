@@ -22,9 +22,9 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { EXIT, SKIP, visit } from "unist-util-visit";
 
-/** Same prefix as `FN_PREFIX` in src/rehype/rehype-sidenote-anchors.ts. */
+/** Same prefix as `FN_PREFIX` in apps/blog.sakupi01.com/src/rehype/rehype-sidenote-anchors.ts. */
 const FOOTNOTE_ID_PREFIX = "user-content-fn-";
-/** The heading that astro.config.mjs passes to remark-toc and remark-collapse. */
+/** The heading that apps/blog.sakupi01.com/astro.config.mjs passes to remark-toc and remark-collapse. */
 const TABLE_OF_CONTENTS = "Table of Contents";
 const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 const EMBED_TAGS = new Set(["iframe", "video", "audio"]);
