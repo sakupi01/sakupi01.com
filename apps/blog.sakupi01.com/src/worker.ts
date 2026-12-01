@@ -9,8 +9,8 @@ import {
  * Markdown siblings, feeds and images are served straight from static assets
  * and never reach this code, so traffic to them costs no Worker invocation.
  *
- * `_headers` does not apply to responses built here, so the Markdown 404 sets
- * its own headers.
+ * `_headers` does not apply to responses built here, so `markdownNotFound`
+ * sets the Markdown 404's headers itself.
  */
 interface Env {
   ASSETS: Assets;

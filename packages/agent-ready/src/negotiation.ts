@@ -1,9 +1,9 @@
 /** Must stay equal to the value in each site's _headers and robots.txt. */
 export const CONTENT_SIGNAL = "ai-train=no, search=yes, ai-input=yes";
 
-export const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
-export const MARKDOWN_VARY = "Accept, Accept-Encoding";
-export const STRICT_TRANSPORT_SECURITY = "max-age=63072000";
+const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
+const MARKDOWN_VARY = "Accept, Accept-Encoding";
+const STRICT_TRANSPORT_SECURITY = "max-age=63072000";
 
 const NOT_FOUND_MARKDOWN = "/404.md";
 
