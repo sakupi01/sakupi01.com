@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "blog-sakupi01-com",
+  "name": "blogsakupi01com",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-17",
   "assets": {
