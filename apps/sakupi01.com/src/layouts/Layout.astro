@@ -3,8 +3,11 @@ import "@sakupi01/style";
 import "@sakupi01/style/sakupi01.com.css";
 import Layout from "@sakupi01/layout/components/Layout.astro";
 import Navigation from "@sakupi01/layout/components/Navigation.astro";
+import StructuredData from "@sakupi01/agent-ready/components/StructuredData.astro";
+import { markdownAlternateUrl } from "@sakupi01/agent-ready/markdown-alternate-url";
 import { origins, profile } from "@sakupi01/layout";
 import { site } from "../data/site";
+import { siteStructuredData } from "../data/structuredData";
 
 interface Props {
   pageTitle?: string;
@@ -49,12 +52,19 @@ const speculationRules = {
   description={description}
   variant={variant}
 >
-  <script
-    slot="head-extra"
-    type="speculationrules"
-    is:inline
-    set:html={JSON.stringify(speculationRules)}
-  />
+  <Fragment slot="head-extra">
+    <script
+      type="speculationrules"
+      is:inline
+      set:html={JSON.stringify(speculationRules)}
+    />
+    <StructuredData data={siteStructuredData} />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href={markdownAlternateUrl(Astro.url.pathname, site.url)}
+    />
+  </Fragment>
   <slot name="banner" slot="banner" />
   <slot name="identity" slot="identity" />
   <Navigation slot="navigation" />
