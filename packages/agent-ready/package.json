@@ -1,0 +1,40 @@
+{
+  "name": "@sakupi01/agent-ready",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/*": "./src/components/*",
+    "./markdown-alternate-url": "./src/markdown-alternate-url.ts",
+    "./markdown-alternates": "./src/markdown-alternates.ts",
+    "./negotiation": "./src/negotiation.ts",
+    "./pages-worker": "./src/pages-worker.ts",
+    "./pages-worker-build": "./src/pages-worker-build.ts",
+    "./structured-data": "./src/structured-data.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "pnpm check:typecheck && pnpm check:lint && pnpm check:format",
+    "check:format": "prettier --check .",
+    "check:lint": "eslint .",
+    "check:typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sakupi01/layout": "workspace:*",
+    "esbuild": "^0.28.2",
+    "hastscript": "^9.0.0",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "4.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "5.0.0"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "4.0.4"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  }
+}

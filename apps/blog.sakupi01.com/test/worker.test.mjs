@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import worker, { prefersMarkdown } from "../src/worker.ts";
+import worker from "../src/worker.ts";
 
 const origin = "https://blog.sakupi01.com";
 const notFoundHtml = "<!DOCTYPE html><title>Page not found</title>";
@@ -46,19 +46,6 @@ async function assertMarkdown404(response, expectedBody = notFoundMarkdown) {
   assert.ok(response.headers.has("strict-transport-security"));
   assert.equal(await response.text(), expectedBody);
 }
-
-test("media types are compared by name and quality, ignoring wildcards", () => {
-  assert.equal(prefersMarkdown("text/markdown"), true);
-  assert.equal(prefersMarkdown("text/markdown, text/html;q=0.9"), true);
-  assert.equal(prefersMarkdown("TEXT/Markdown; q=0.8, text/html;q=0.8"), true);
-  assert.equal(prefersMarkdown("text/markdown;q=0.5, */*;q=0.8"), true);
-  assert.equal(prefersMarkdown("text/html, text/markdown;q=0.5"), false);
-  assert.equal(prefersMarkdown("text/markdown;q=0"), false);
-  assert.equal(prefersMarkdown("text/html,application/xhtml+xml"), false);
-  assert.equal(prefersMarkdown("*/*"), false);
-  assert.equal(prefersMarkdown(""), false);
-  assert.equal(prefersMarkdown(null), false);
-});
 
 test("a client that prefers Markdown gets the Markdown 404", async () => {
   const response = await worker.fetch(
