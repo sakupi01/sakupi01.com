@@ -3,6 +3,7 @@ import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import remarkEmbedder from "@remark-embedder/core";
 import oembedTransformer from "@remark-embedder/transformer-oembed";
+import { markdownAlternates } from "@sakupi01/agent-ready/markdown-alternates";
 import { origins } from "@sakupi01/layout";
 import { defineConfig } from "astro/config";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -14,7 +15,6 @@ import collapse from "remark-collapse";
 import remarkDirective from "remark-directive";
 import remarkGfm from "remark-gfm";
 import remarkToc from "remark-toc";
-import { markdownAlternates } from "./src/integrations/markdown-alternates";
 import { customClassName } from "./src/remark/customClassName";
 import { rehypeSidenoteAnchors } from "./src/rehype/rehype-sidenote-anchors";
 import {

@@ -1,26 +1,14 @@
+import {
+  person,
+  personId,
+  type StructuredDataGraph,
+} from "@sakupi01/agent-ready/structured-data";
 import type { InferEntrySchema } from "astro:content";
 import { housePostUrl } from "../utils/postUrl";
-import { identity, site } from "./site";
+import { site } from "./site";
 
-/** A schema.org document that describes several linked entities at once. */
-export interface StructuredDataGraph {
-  "@context": "https://schema.org";
-  "@graph": Record<string, unknown>[];
-}
-
-const personId = "https://sakupi01.com/#person";
 const websiteId = `${site.url}/#website`;
 const blogId = `${site.url}/#blog`;
-
-const person = {
-  "@type": "Person",
-  "@id": personId,
-  name: site.author,
-  url: identity.url,
-  email: identity.email,
-  jobTitle: "Front-end developer and Design Technologist",
-  sameAs: Object.values(identity.profiles),
-};
 
 const website = {
   "@type": "WebSite",
