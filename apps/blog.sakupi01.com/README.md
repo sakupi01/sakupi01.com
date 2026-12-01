@@ -39,10 +39,12 @@ build には次の環境変数が必要。
 
 ## URL Rewrite Rule
 
+`sakupi01.com`（`apps/sakupi01.com`）と共有する 1 つの rule。
+
 - 条件:
 
   ```text
-  http.host eq "blog.sakupi01.com" and any(lower(http.request.headers["accept"][*])[*] contains "text/markdown") and ends_with(http.request.uri.path, "/")
+  http.host in {"blog.sakupi01.com" "sakupi01.com"} and any(lower(http.request.headers["accept"][*])[*] contains "text/markdown") and ends_with(http.request.uri.path, "/")
   ```
 
 - 書き換え後の Path（Dynamic）:
