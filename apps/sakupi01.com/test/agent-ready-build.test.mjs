@@ -141,6 +141,26 @@ test("static headers describe each representation", async () => {
   assert.doesNotMatch(headers, /^\/.*\.md$/m);
 });
 
+test("the worker gives negotiated HTML the Link that _headers gives the page", async () => {
+  const headers = await readDist("_headers");
+  const link = headerRule(headers, "/").match(/^ {2}Link: (.+)$/m)?.[1];
+  const { default: worker } = await import(new URL("_worker.js", dist));
+  const response = await worker.fetch(
+    new globalThis.Request(`${origin}/index.negotiate.md`, {
+      headers: { Accept: "text/html, text/markdown;q=0.5" },
+    }),
+    {
+      ASSETS: {
+        fetch: async () => new globalThis.Response("<!DOCTYPE html>"),
+      },
+    }
+  );
+
+  assert.ok(link);
+  assert.equal(response.headers.get("link"), link);
+  assert.equal(response.headers.get("content-signal"), contentSignal);
+});
+
 test("llms.txt describes the site and its neighbours", async () => {
   const llms = await readDist("llms.txt");
   assert.match(llms, /^# saku's website/m);

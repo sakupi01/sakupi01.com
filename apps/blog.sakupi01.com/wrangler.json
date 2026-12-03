@@ -3,6 +3,7 @@
   "name": "blogsakupi01com",
   "main": "./src/worker.ts",
   "compatibility_date": "2026-11-17",
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

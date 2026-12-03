@@ -7,12 +7,13 @@ Astro で静的生成し、Cloudflare Pages から配信する個人サイト。
 ## 配信の仕組み
 
 - build 時に、全ページの HTML の隣へ Markdown を出力する（`index.html` に対して `index.md`）。実装は `packages/agent-ready` の `markdown-alternates.ts`。
-- `Accept: text/markdown` を送る request は、Cloudflare の URL Rewrite Rule が同じ directory の `index.md` へ振り替える。URL は変わらない。
+- Accept に `text/markdown` を含む request は、Cloudflare の URL Rewrite Rule が同じ directory の `index.negotiate.md` へ振り替える。URL は変わらない。
 - `dist/_worker.js`（Pages の advanced mode で動く Worker）は、`.md` への request だけを処理する。対象は `public/_routes.json` で絞り、HTML や画像は `_worker.js` を通らない。
+  - `index.negotiate.md` には、Accept の q 値を比べ、ページの `index.md` か HTML を返す。HTML には `Content-Signal` などの共通 header と、`/` なら `Link` を付ける。
   - 存在しない `.md` には、`404.md` を status 404 で返す。
   - 存在する `.md` には、Content-Type、`Content-Signal`、canonical の `Link` を付けて返す。
 - `_worker.js` は `src/worker.ts` を build 時に esbuild で 1 ファイルへ bundle したもの（`packages/agent-ready` の `pages-worker-build.ts`）。
-- response header は `public/_headers` で設定する。`_worker.js` を通る `.md` の response には適用されないため、同じ値を `packages/agent-ready` の `negotiation.ts` にも書いている。
+- response header は `public/_headers` で設定する。`_worker.js` を通る response には適用されないため、`/*` の値を `packages/agent-ready` の `negotiation.ts` に、`/` の `Link` を `src/worker.ts` にも書いている。
 
 ## Deploy
 

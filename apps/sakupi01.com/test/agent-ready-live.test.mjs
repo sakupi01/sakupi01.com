@@ -330,12 +330,49 @@ test(
       "/privacy/"
     );
 
-    // The rule matches on a substring, so a missing page is rewritten to a
-    // missing Markdown file even when the client ranks Markdown at zero.
-    for (const accept of ["text/markdown", "text/markdown;q=0"]) {
-      await assertMarkdown404(
-        await request("/__agent-ready-negotiated-404-probe/", accept)
-      );
+    // The rule matches on a substring; the Worker then honors q-values.
+    for (const accept of [
+      "text/html;q=0.9, text/markdown;q=0.5",
+      "text/markdown;q=0",
+    ]) {
+      const html = await request("/privacy/", accept);
+      assertHtml(html, 200);
+      assert.match(await html.text(), /<!DOCTYPE html>/i, accept);
     }
+
+    const probe = "/__agent-ready-negotiated-404-probe/";
+    await assertMarkdown404(await request(probe, "text/markdown"));
+    const notFound = await request(probe, "text/markdown;q=0");
+    assertHtml(notFound, 404);
+    assert.match(await notFound.text(), /Page not found/);
+  }
+);
+
+test(
+  "the negotiation file serves a page by q-value",
+  { timeout: testTimeoutMs },
+  async () => {
+    const file = "/privacy/index.negotiate.md";
+
+    for (const accept of ["text/markdown", "text/html, text/markdown"]) {
+      const markdown = await request(file, accept);
+      assertMarkdownPage(markdown, "/privacy/");
+      assertMarkdownBody(await markdown.text(), /^# Privacy Policy$/m);
+    }
+
+    for (const accept of [
+      "text/html;q=0.9, text/markdown;q=0.5",
+      "text/markdown;q=0",
+    ]) {
+      const html = await request(file, accept);
+      assertHtml(html, 200);
+      assert.match(await html.text(), /<!DOCTYPE html>/i, accept);
+    }
+
+    const probe = "/__agent-ready-negotiation-file-probe/index.negotiate.md";
+    await assertMarkdown404(await request(probe, "text/markdown"));
+    const notFound = await request(probe, "text/markdown;q=0");
+    assertHtml(notFound, 404);
+    assert.match(await notFound.text(), /Page not found/);
   }
 );
