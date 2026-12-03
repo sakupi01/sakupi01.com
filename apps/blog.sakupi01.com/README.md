@@ -5,8 +5,11 @@ Astro で静的生成し、Cloudflare Workers Static Assets から配信する�
 ## 配信の仕組み
 
 - build 時に、全ページの HTML の隣へ Markdown を出力する（`index.html` に対して `index.md`）。実装は `packages/agent-ready` の `markdown-alternates.ts`。
-- `Accept: text/markdown` を送る request は、Cloudflare の URL Rewrite Rule が同じ directory の `index.md` へ振り替える。URL は変わらない。
-- 一致する静的ファイルがない request だけを `src/worker.ts` が受け、Markdown を求める client には Markdown の 404 を、それ以外には HTML の 404 を返す。
+- Accept に `text/markdown` を含む request は、Cloudflare の URL Rewrite Rule が同じ directory の `index.negotiate.md` へ振り替える。URL は変わらない。
+- 一致する静的ファイルがない request だけを `src/worker.ts` が受ける。
+  - `index.negotiate.md` には、Accept の q 値を比べ、ページの `index.md` か HTML を返す。ページがなければ、選んだ形式の 404 を返す。
+  - それ以外は、Markdown を求める client には Markdown の 404 を、それ以外には HTML の 404 を返す。
+  - `wrangler.json` の `assets_navigation_has_no_effect` で、browser のナビゲーション (`Sec-Fetch-Mode: navigate`) もこの Worker に届くようにしている。外すと、ナビゲーションで `index.negotiate.md` へ振り替えた request に、static assets が 404 ページを返す。
 - response header は `public/_headers` で設定する。Worker が返す 404 には適用されないため、同じ値を `packages/agent-ready` の `negotiation.ts` にも書いている。
 
 ## Local development
@@ -50,10 +53,12 @@ build には次の環境変数が必要。
 - 書き換え後の Path（Dynamic）:
 
   ```text
-  concat(http.request.uri.path, "index.md")
+  concat(http.request.uri.path, "index.negotiate.md")
   ```
 
-条件は文字列の部分一致なので、`Accept: text/markdown;q=0` のように Markdown を拒否する request にも Markdown を返す。
+条件は文字列の部分一致なので、`Accept: text/markdown;q=0` のように Markdown を拒否する request も振り替える。HTML と Markdown のどちらを返すかは Worker が q 値で決める。
+
+書き換え式を変えるときは、両 site の Worker が新しい振り替え先を処理できる状態でデプロイしてから rule を変える。先に rule を変えると、振り替え先を知らない Worker が 404 を返す。
 
 ## テスト
 
