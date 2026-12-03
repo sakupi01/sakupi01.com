@@ -212,3 +212,134 @@ test("a request outside .md passes straight to the assets", async () => {
   assert.match(response.headers.get("content-type"), /^text\/html/);
   assert.deepEqual(binding.requested, ["/missing"]);
 });
+
+const pages = {
+  ...files,
+  "/": "<!DOCTYPE html><title>Home</title>",
+  "/privacy/": "<!DOCTYPE html><title>Privacy</title>",
+};
+
+test("the negotiation file serves Markdown to clients that rank it highest", async () => {
+  for (const accept of [
+    "text/markdown",
+    "text/markdown, text/html",
+    "text/html, text/markdown",
+  ]) {
+    const binding = assets(pages);
+    const response = await worker.fetch(
+      request("/privacy/index.negotiate.md", { Accept: accept }),
+      { ASSETS: binding }
+    );
+
+    assert.equal(response.status, 200, accept);
+    assertMarkdownHeaders(response);
+    assert.equal(
+      response.headers.get("link"),
+      `<${origin}/privacy/>; rel="canonical"`
+    );
+    assert.equal(await response.text(), "# Privacy\n");
+    assert.deepEqual(binding.requested, ["/privacy/index.md"]);
+  }
+});
+
+test("the negotiation file serves HTML to clients that rank it highest", async () => {
+  for (const [path, page] of [
+    ["/index.negotiate.md", "/"],
+    ["/privacy/index.negotiate.md", "/privacy/"],
+  ]) {
+    for (const accept of [
+      "text/html;q=0.9, text/markdown;q=0.5",
+      "text/markdown;q=0",
+    ]) {
+      const binding = assets(pages);
+      const response = await worker.fetch(request(path, { Accept: accept }), {
+        ASSETS: binding,
+      });
+
+      assert.equal(response.status, 200, `${path} ${accept}`);
+      assert.equal(response.headers.get("content-signal"), contentSignal);
+      assert.equal(response.headers.get("vary"), "Accept, Accept-Encoding");
+      assert.ok(response.headers.has("strict-transport-security"));
+      assert.equal(response.headers.get("etag"), '"abc"');
+      assert.equal(await response.text(), pages[page]);
+      assert.deepEqual(binding.requested, [page]);
+    }
+  }
+});
+
+test("the negotiation file for a missing page is a 404 of the preferred type", async () => {
+  await assertMarkdown404(
+    await worker.fetch(
+      request("/nope/index.negotiate.md", { Accept: "text/markdown" }),
+      { ASSETS: assets(pages) }
+    )
+  );
+
+  const html = await worker.fetch(
+    request("/nope/index.negotiate.md", { Accept: "text/markdown;q=0" }),
+    { ASSETS: assets(pages) }
+  );
+  assert.equal(html.status, 404);
+  assert.match(html.headers.get("content-type"), /^text\/html/);
+  assert.equal(html.headers.get("content-signal"), contentSignal);
+});
+
+test("the negotiation file passes the method and headers on to the assets", async () => {
+  for (const [accept, page] of [
+    ["text/markdown", "/privacy/index.md"],
+    ["text/markdown;q=0", "/privacy/"],
+  ]) {
+    const seen = [];
+    const response = await worker.fetch(
+      request(
+        "/privacy/index.negotiate.md",
+        { Accept: accept, "If-None-Match": '"abc"' },
+        "HEAD"
+      ),
+      {
+        ASSETS: {
+          async fetch(input) {
+            seen.push([
+              new URL(input.url).pathname,
+              input.method,
+              input.headers.get("if-none-match"),
+            ]);
+            return new globalThis.Response(null, { status: 304 });
+          },
+        },
+      }
+    );
+    assert.equal(response.status, 304, accept);
+    assert.equal(response.headers.get("content-signal"), contentSignal);
+    assert.deepEqual(seen, [[page, "HEAD", '"abc"']]);
+  }
+});
+
+test("negotiated HTML gets the page's own headers, and only on success", async () => {
+  const link = '</llms.txt>; rel="describedby"';
+  const withHeaders = createPagesWorker({
+    origin,
+    pageHeaders: { "/": { Link: link } },
+  });
+  const accept = { Accept: "text/html, text/markdown;q=0.5" };
+
+  const home = await withHeaders.fetch(request("/index.negotiate.md", accept), {
+    ASSETS: assets(pages),
+  });
+  assert.equal(home.status, 200);
+  assert.equal(home.headers.get("link"), link);
+  assert.equal(home.headers.get("content-signal"), contentSignal);
+
+  const privacy = await withHeaders.fetch(
+    request("/privacy/index.negotiate.md", accept),
+    { ASSETS: assets(pages) }
+  );
+  assert.equal(privacy.headers.has("link"), false);
+
+  const missing = await withHeaders.fetch(
+    request("/index.negotiate.md", accept),
+    { ASSETS: assets({}) }
+  );
+  assert.equal(missing.status, 404);
+  assert.equal(missing.headers.has("link"), false);
+});
