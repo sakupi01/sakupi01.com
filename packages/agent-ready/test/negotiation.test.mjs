@@ -3,7 +3,10 @@ import { test } from "node:test";
 import {
   CONTENT_SIGNAL,
   markdownNotFound,
+  negotiation,
   prefersMarkdown,
+  requestFor,
+  sharedHeaders,
   wantsMarkdown,
 } from "../src/negotiation.ts";
 import { markdownAlternateUrl } from "../src/markdown-alternate-url.ts";
@@ -24,17 +27,30 @@ function assets(responses) {
   };
 }
 
-test("media types are compared by name and quality, ignoring wildcards", () => {
+test("media types are compared by name and quality", () => {
   assert.equal(prefersMarkdown("text/markdown"), true);
   assert.equal(prefersMarkdown("text/markdown, text/html;q=0.9"), true);
   assert.equal(prefersMarkdown("TEXT/Markdown; q=0.8, text/html;q=0.8"), true);
-  assert.equal(prefersMarkdown("text/markdown;q=0.5, */*;q=0.8"), true);
   assert.equal(prefersMarkdown("text/html, text/markdown;q=0.5"), false);
   assert.equal(prefersMarkdown("text/markdown;q=0"), false);
   assert.equal(prefersMarkdown("text/html,application/xhtml+xml"), false);
   assert.equal(prefersMarkdown("*/*"), false);
   assert.equal(prefersMarkdown(""), false);
   assert.equal(prefersMarkdown(null), false);
+});
+
+test("wildcards rank HTML but never Markdown", () => {
+  assert.equal(prefersMarkdown("text/markdown, */*"), true);
+  assert.equal(prefersMarkdown("text/markdown;q=0.8, */*;q=0.5"), true);
+  assert.equal(prefersMarkdown("text/markdown;q=0.5, */*;q=0.8"), false);
+  assert.equal(prefersMarkdown("text/markdown;q=0.5, text/*"), false);
+  // The most specific range decides HTML's quality.
+  assert.equal(
+    prefersMarkdown("text/markdown;q=0.5, text/html;q=0.1, */*"),
+    true
+  );
+  assert.equal(prefersMarkdown("text/markdown;q=0.5, text/*;q=0.1, */*"), true);
+  assert.equal(prefersMarkdown("text/*, */*"), false);
 });
 
 test("a .md path wants Markdown whatever the Accept header says", () => {
@@ -51,6 +67,57 @@ test("a .md path wants Markdown whatever the Accept header says", () => {
     wantsMarkdown(request("/a/", { Accept: "text/markdown" })),
     true
   );
+});
+
+test("the negotiation file names the page and compares q-values", () => {
+  const request = (path, accept) =>
+    new globalThis.Request(new URL(path, origin), {
+      headers: accept === undefined ? {} : { Accept: accept },
+    });
+
+  // The file name must match the rewrite rule in apps/blog.sakupi01.com/README.md.
+  assert.deepEqual(
+    negotiation(request("/index.negotiate.md", "text/markdown")),
+    { page: "/", markdown: true, path: "/index.md" }
+  );
+  assert.deepEqual(
+    negotiation(
+      request("/a/b/index.negotiate.md", "text/html;q=0.9, text/markdown;q=0.5")
+    ),
+    { page: "/a/b/", markdown: false, path: "/a/b/" }
+  );
+  assert.deepEqual(negotiation(request("/a/index.negotiate.md")), {
+    page: "/a/",
+    markdown: false,
+    path: "/a/",
+  });
+  assert.equal(negotiation(request("/a/index.md", "text/markdown")), null);
+  assert.equal(negotiation(request("/a/xindex.negotiate.md")), null);
+});
+
+test("a request moved to another path keeps its method and headers", () => {
+  const moved = requestFor(
+    new globalThis.Request(new URL("/a/index.negotiate.md?x=1", origin), {
+      method: "HEAD",
+      headers: { Accept: "text/markdown", "If-None-Match": '"abc"' },
+    }),
+    "/a/index.md"
+  );
+
+  assert.equal(moved.url, `${origin}/a/index.md?x=1`);
+  assert.equal(moved.method, "HEAD");
+  assert.equal(moved.headers.get("accept"), "text/markdown");
+  assert.equal(moved.headers.get("if-none-match"), '"abc"');
+});
+
+test("the shared headers are set on every response a Worker builds", () => {
+  const headers = sharedHeaders({ ETag: '"abc"', Vary: "Origin" });
+
+  assert.equal(headers.get("content-signal"), CONTENT_SIGNAL);
+  assert.equal(headers.get("vary"), "Accept, Accept-Encoding");
+  assert.ok(headers.has("strict-transport-security"));
+  assert.equal(headers.get("etag"), '"abc"');
+  assert.equal(headers.has("content-type"), false);
 });
 
 test("the Markdown 404 is null without a built 404.md", async () => {
