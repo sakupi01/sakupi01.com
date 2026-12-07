@@ -1,0 +1,74 @@
+/*
+----------------------------------------------------------------------------
+Blinds: the view transition for moving between pages and for the switch
+between day and night. The blind comes down over the old page from the top,
+then goes up from the bottom to show the new one. Where neither page shows,
+the slats of the closed blind (the ::view-transition background) do.
+----------------------------------------------------------------------------
+*/
+
+@property --blinds-edge {
+  inherits: false;
+  initial-value: 0%;
+  syntax: "<percentage>";
+}
+
+::view-transition {
+  --slat: light-dark(oklch(95% 0.012 70), oklch(30% 0.012 285));
+  --slat-shade: light-dark(oklch(88% 0.016 65), oklch(24% 0.012 285));
+  --slat-gap: light-dark(oklch(78% 0.02 60), oklch(16% 0.012 285));
+
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--slat) 0 20px,
+    var(--slat-shade) 20px 26px,
+    var(--slat-gap) 26px 28px
+  );
+}
+
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 560ms;
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+/* Both images sweep the same edge from 0% to 100%: the old one is hidden
+   from the top down (the blind lowers), the new one shown from the bottom
+   up (the blind rises). */
+::view-transition-old(root) {
+  animation-name: blinds-sweep;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent var(--blinds-edge),
+    black var(--blinds-edge)
+  );
+  mask-repeat: no-repeat;
+}
+
+::view-transition-new(root) {
+  animation-delay: 620ms;
+  animation-name: blinds-sweep;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+  mask-image: linear-gradient(
+    to top,
+    black var(--blinds-edge),
+    transparent var(--blinds-edge)
+  );
+  mask-repeat: no-repeat;
+}
+
+@keyframes blinds-sweep {
+  from {
+    --blinds-edge: 0%;
+  }
+
+  to {
+    --blinds-edge: 100%;
+  }
+}

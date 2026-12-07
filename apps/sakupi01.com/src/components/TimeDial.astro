@@ -271,6 +271,7 @@
   } from "../scripts/desk-time";
   import { describeTime, formatTime, isNight } from "../scripts/time-of-day";
   import { isSoundOn, playSound, setSoundOn } from "../scripts/sound";
+  import { useBlindsForNightSwitch } from "../scripts/blinds";
 
   const dial = document.querySelector<HTMLElement>("[data-time-dial]");
   const range = dial?.querySelector<HTMLInputElement>("[data-time-range]");
@@ -291,6 +292,7 @@
     nowButton.hidden = following;
   };
 
+  useBlindsForNightSwitch();
   initDeskTime();
   render(getTimeState());
   dial.hidden = false;

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  ambientAt,
+  toCssOklch,
   NIGHT_END,
   NIGHT_START,
   describeTime,
@@ -73,6 +75,34 @@ test("moonlight is weaker than any daylight", () => {
   const dawn = lightAt(NIGHT_END);
   assert.ok(moon.strength < dawn.strength);
   assert.ok(moon.progress > 0 && moon.progress < 1);
+});
+
+test("the desk colour changes gradually and stays within its contrast range", () => {
+  let previous = ambientAt(0);
+  for (let m = 1; m < 1440; m++) {
+    const color = ambientAt(m);
+    if (isNight(m)) {
+      assert.ok(color.l <= 0.23, `night desk too light at ${m}`);
+    } else {
+      assert.ok(color.l >= 0.92, `day desk too dark at ${m}`);
+    }
+    // Only the switch between day and night may jump.
+    if (isNight(m) === isNight(m - 1)) {
+      assert.ok(Math.abs(color.l - previous.l) < 0.005, `jump at ${m}`);
+    }
+    previous = color;
+  }
+});
+
+test("the evening desk is warmer than the midday desk", () => {
+  assert.ok(ambientAt(18 * 60).c > ambientAt(12 * 60).c);
+});
+
+test("toCssOklch writes lightness as a percentage", () => {
+  assert.equal(
+    toCssOklch({ l: 0.5, c: 0.1, h: 20 }),
+    "oklch(50.00% 0.1000 20.0)"
+  );
 });
 
 test("formatTime and describeTime read like the dial", () => {

@@ -3,11 +3,7 @@ import DeskLayout from "../layouts/DeskLayout.astro";
 import SiteMark from "../components/SiteMark.astro";
 ---
 
-<DeskLayout
-  pageTitle="Not Found"
-  description="This page could not be found."
-  bodyClass="not-found-page"
->
+<DeskLayout pageTitle="Not Found" description="This page could not be found.">
   <main class="not-found">
     <h1 class="code">404</h1>
     <p>Nothing on the desk here. This page could not be found.</p>
@@ -16,12 +12,6 @@ import SiteMark from "../components/SiteMark.astro";
 </DeskLayout>
 
 <style>
-  :global(body.not-found-page) {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    min-block-size: 100svb;
-  }
-
   .not-found {
     align-content: center;
     display: grid;

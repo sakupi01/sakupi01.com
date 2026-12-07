@@ -1,113 +1,297 @@
 ---
-import { origins, profile, socialLinks } from "@sakupi01/layout";
+import { origins, socialLinks } from "@sakupi01/layout";
 import DeskLayout from "../layouts/DeskLayout.astro";
+import Hero from "../components/desk/Hero.astro";
+import Gummy from "../components/desk/Gummy.astro";
+import Sheet from "../components/desk/Sheet.astro";
+import { deskObjects } from "../data/desk";
+import { upcomingEvents } from "../data/events";
 
-// Provisional home for the new design system. The gummies and the sheets
-// they open replace these lists.
-const groups = [
+// PUBLIC_BLOG may come with or without a trailing slash; resolve paths
+// against the slashed form so "dev/" lands under it.
+const blogEnv = import.meta.env.PUBLIC_BLOG ?? origins.blog;
+const blogBase = blogEnv.endsWith("/") ? blogEnv : `${blogEnv}/`;
+const blogUrl = (path: string): string => new URL(path, blogBase).href;
+const blogFeed = blogUrl("feed.xml");
+const slidesFeed = `${origins.slides}/rss.xml`;
+
+// Event dates are Tokyo dates. They are filtered again in the browser,
+// since the build can be older than the event.
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Tokyo",
+}).format(new Date());
+const futureEvents = upcomingEvents.filter((event) => event.date >= today);
+
+const etcLinks = [
   {
-    name: "blog",
-    links: [
-      { label: "dev", href: `${origins.blog}/dev/` },
-      { label: "life", href: `${origins.blog}/life/` },
-      { label: "all posts", href: `${origins.blog}/` },
-    ],
+    label: "Studio",
+    note: "what I'm experimenting with",
+    href: `${origins.studio}/`,
   },
   {
-    name: "talks",
-    links: [{ label: "slides", href: `${origins.slides}/` }],
+    label: "Reading list",
+    note: "what I'm reading",
+    href: "https://sakupi01.notion.site/Reading-List-a48d2fcb352942759b470e5535426390",
   },
   {
-    name: "links",
-    links: socialLinks.map(({ label, href }) => ({ label, href })),
+    label: "RSS",
+    note: "the blog feed",
+    href: blogFeed,
   },
   {
-    name: "etc.",
-    links: [
-      { label: "studio", href: `${origins.studio}/` },
-      {
-        label: "reading list",
-        href: "https://sakupi01.notion.site/Reading-List-a48d2fcb352942759b470e5535426390",
-      },
-      {
-        label: "listening",
-        href: "https://open.spotify.com/playlist/4L5YoZao0D90mf80iTsarN?si=62767b1dc7ac4880",
-      },
-      { label: "rss", href: `${origins.blog}/feed.xml` },
-    ],
+    label: "Colophon",
+    note: "how this site is made",
+    href: `${origins.colophon}/`,
   },
 ];
 ---
 
-<DeskLayout bodyClass="desk-page">
-  <main class="desk">
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" class="name">Hi I'm saku !</h1>
-      <p lang="en">{profile.description}</p>
-    </section>
+<DeskLayout>
+  <main class="desk" data-desk>
+    <canvas class="gummy-canvas" data-gummy-canvas aria-hidden="true"></canvas>
+    <Hero />
 
-    <div class="groups">
+    <ul class="gummies" aria-label="On the desk" data-gummies>
+      {deskObjects.map((object) => <Gummy object={object} />)}
+    </ul>
+  </main>
+
+  <Sheet id="blog">
+    <dl class="sheet-facts">
+      <dt>Writing about</dt>
+      <dd>Web, UI and browsers on dev; everything else on life</dd>
+    </dl>
+    <section class="sheet-section" aria-labelledby="blog-latest">
+      <h2 id="blog-latest">Latest posts</h2>
+      <ol class="feed-list" data-feed={blogFeed} data-feed-limit="6">
+        <li class="feed-status">Loading…</li>
+      </ol>
+    </section>
+    <p class="sheet-more">
+      <a href={blogUrl("dev/")}>dev</a>
+      <a href={blogUrl("life/")}>life</a>
+      <a href={blogUrl("tags/")}>tags</a>
+      <a href={blogBase}>all posts →</a>
+    </p>
+  </Sheet>
+
+  <Sheet id="talks">
+    {
+      futureEvents.length > 0 && (
+        <dl class="sheet-facts" data-upcoming>
+          {futureEvents.map((event) => (
+            <>
+              <dt data-event-date={event.date}>Upcoming</dt>
+              <dd data-event-date={event.date}>
+                <a href={event.url}>{event.name}</a>, {event.place},{" "}
+                <time datetime={event.date}>{event.date}</time>
+              </dd>
+            </>
+          ))}
+        </dl>
+      )
+    }
+    <section class="sheet-section" aria-labelledby="talks-slides">
+      <h2 id="talks-slides">Slides</h2>
+      <ol
+        class="feed-list feed-list--cards"
+        data-feed={slidesFeed}
+        data-feed-limit="8"
+      >
+        <li class="feed-status">Loading…</li>
+      </ol>
+    </section>
+    <p class="sheet-more">
+      <a href={`${origins.slides}/`}>all slides →</a>
+    </p>
+  </Sheet>
+
+  <Sheet id="links">
+    <ul class="big-links">
       {
-        groups.map((group) => (
-          <section class="group" aria-label={group.name}>
-            <h2 class="label">{group.name}</h2>
-            <ul class="group-links">
-              {group.links.map(({ label, href }) => (
-                <li>
-                  <a href={href}>{label}</a>
-                </li>
-              ))}
-            </ul>
-          </section>
+        socialLinks.map(({ label, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
         ))
       }
-    </div>
-  </main>
+    </ul>
+  </Sheet>
+
+  <Sheet id="listening">
+    <section class="sheet-section" aria-labelledby="listening-podcasts">
+      <h2 id="listening-podcasts">Podcasts</h2>
+      <iframe
+        class="spotify-embed"
+        title="Podcast playlist on Spotify"
+        src="https://open.spotify.com/embed/playlist/319B0cGovsoQP55KmEDHsB?utm_source=generator"
+        height="400"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"></iframe>
+    </section>
+    <p class="sheet-more">
+      <a
+        href="https://open.spotify.com/playlist/4L5YoZao0D90mf80iTsarN?si=62767b1dc7ac4880"
+        >what I'm listening to →</a
+      >
+    </p>
+  </Sheet>
+
+  <Sheet id="etc">
+    <ul class="big-links">
+      {
+        etcLinks.map(({ label, note, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+            <span class="big-links-note">{note}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Sheet>
 </DeskLayout>
 
+<script>
+  import { initDesk } from "../scripts/desk";
+  initDesk();
+</script>
+
 <style>
-  :global(body.desk-page) {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    min-block-size: 100svb;
-  }
-
   .desk {
-    align-content: center;
-    display: grid;
+    /* The footer below, with the dial's room, is about 9rem tall. */
+    min-block-size: max(32rem, 100svb - 9rem);
+    padding: var(--s-space-layout-2xl) var(--s-space-layout-xl)
+      var(--s-space-layout-xl);
+    position: relative;
+  }
+
+  /* Purely visual: the gummy buttons above it take the clicks. It covers
+     the desk and scrolls with it, so the candies never lag behind their
+     buttons. Positioned elements later in the page paint over it. */
+  .gummy-canvas {
+    block-size: 100%;
+    inline-size: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: var(--s-z-index-desk);
+  }
+
+  .desk > :global(.hero-canvas) {
+    position: relative;
+  }
+
+  /* Without JavaScript, before the script places them, and on a desk too
+     small to scatter them (.is-loose), the gummies sit in a row under the
+     introduction. */
+  .gummies {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--s-space-gap-lg);
-    margin-inline: auto;
-    max-inline-size: var(--s-container-sheet);
-    padding: var(--s-space-layout-xl) var(--s-space-layout-lg);
+    margin-block-start: var(--s-space-gutter-lg);
   }
 
-  .name {
-    font-family: var(--s-font-family-display);
-    font-size: var(--s-font-size-hero);
-    letter-spacing: -0.01em;
-    line-height: var(--s-line-height-tight);
+  .gummies.is-loose {
+    justify-content: space-around;
   }
 
-  .hero p {
-    margin-block-start: var(--s-space-gutter-xs);
-    max-inline-size: 32rem;
+  :global(.js) .gummies:not(.is-scattered, .is-loose) {
+    visibility: hidden;
   }
 
-  .groups {
+  .gummies.is-scattered {
+    display: block;
+    inset: 0;
+    margin: 0;
+    pointer-events: none;
+    position: absolute;
+
+    :global(.gummy-slot) {
+      inset-block-start: var(--slot-y);
+      inset-inline-start: var(--slot-x);
+      pointer-events: auto;
+      position: absolute;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gummies:is(.is-scattered, .is-loose) :global(.gummy-slot) {
+      animation: drop-in var(--s-duration-slow) var(--s-ease-spring) both;
+      animation-delay: calc(var(--slot-index, 0) * 70ms);
+    }
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      scale: 1.08;
+      translate: 0 -12px;
+    }
+  }
+
+  .feed-list {
     display: grid;
     gap: var(--s-space-gap-md);
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    padding: 0;
+
+    :global(a) {
+      font-size: var(--s-font-size-lg);
+      line-height: var(--s-line-height-snug);
+    }
+
+    :global(.feed-meta) {
+      color: var(--s-color-text-secondary);
+      font-size: var(--s-font-size-sm);
+    }
   }
 
-  .label {
-    color: var(--s-color-text-hand);
-    font-family: var(--s-font-family-hand);
-    font-size: var(--s-font-size-hand);
-    line-height: var(--s-line-height-tight);
+  .feed-list--cards {
+    gap: var(--s-space-gap-lg);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+
+    :global(img) {
+      aspect-ratio: 16 / 9;
+      border-radius: var(--s-border-radius-md);
+      inline-size: 100%;
+      margin-block-end: var(--s-space-gutter-xs);
+      object-fit: cover;
+    }
   }
 
-  .group-links {
+  .feed-status {
+    color: var(--s-color-text-secondary);
+  }
+
+  .sheet-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-space-gap-xs) var(--s-space-gap-md);
+    margin-block-start: var(--s-space-gutter-lg);
+  }
+
+  .big-links {
+    display: grid;
+    gap: var(--s-space-gap-sm);
+    margin-block-start: var(--s-space-gutter-lg);
+
+    a {
+      font-family: var(--s-font-family-display);
+      font-size: var(--s-font-size-hero);
+      line-height: var(--s-line-height-tight);
+      text-decoration-thickness: var(--s-border-width-thin);
+    }
+  }
+
+  .big-links-note {
+    color: var(--s-color-text-secondary);
+    display: block;
     font-size: var(--s-font-size-sm);
-    margin-block-start: var(--s-space-gutter-xs);
+  }
+
+  .spotify-embed {
+    block-size: 400px;
+    border: 0;
+    border-radius: var(--s-border-radius-md);
+    inline-size: 100%;
   }
 </style>

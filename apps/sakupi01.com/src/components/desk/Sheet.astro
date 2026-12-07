@@ -1,0 +1,106 @@
+---
+import Sparkles from "../Sparkles.astro";
+import { deskObjects } from "../../data/desk";
+
+interface Props {
+  /** A desk object id; the gummy with that id opens `sheet-${id}`. */
+  id: string;
+}
+
+const { id } = Astro.props;
+// Fail the build on a typo, rather than ship a gummy that opens nothing.
+const object = deskObjects.find((candidate) => candidate.id === id);
+if (!object) throw new Error(`No desk object with id "${id}" for this sheet`);
+const { title } = object;
+const sheetId = `sheet-${id}`;
+
+// A few asterisks around the big title (% of the heading box).
+const titleSparkles = [
+  { x: 28, y: 28, delay: 0.4, duration: 6.5 },
+  { x: 72, y: 18, delay: 2.2, duration: 8, size: 0.8 },
+  { x: 76, y: 68, delay: 4, duration: 7.5, size: 0.9 },
+];
+---
+
+<section
+  id={sheetId}
+  class="sheet sheet-panel"
+  popover
+  aria-labelledby={`${sheetId}-title`}
+  data-sheet={id}
+>
+  <button
+    type="button"
+    class="sheet-close"
+    popovertarget={sheetId}
+    popovertargetaction="hide"
+    autofocus
+  >
+    <span class="visually-hidden">Close {title}</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M6 6l12 12M18 6 6 18"></path>
+    </svg>
+  </button>
+  <h2 id={`${sheetId}-title`} class="sheet-title">
+    {title}
+    <Sparkles points={titleSparkles} />
+  </h2>
+  <slot />
+</section>
+
+<style>
+  .sheet-panel {
+    block-size: auto;
+    border: 0;
+    inline-size: min(100%, var(--s-container-sheet));
+    inset: var(--s-space-gutter-md) 0 0 auto;
+    margin: 0;
+    max-block-size: none;
+    max-inline-size: 100%;
+    overflow-block: auto;
+    padding-block-end: var(--s-space-layout-2xl);
+    transition:
+      translate var(--s-duration-slow) var(--s-ease-out),
+      display var(--s-duration-slow) allow-discrete,
+      overlay var(--s-duration-slow) allow-discrete;
+    translate: 100% 0;
+
+    &:popover-open {
+      translate: 0 0;
+
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+
+    &::backdrop {
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .sheet-close {
+    background-color: var(--s-color-surface-chip);
+    block-size: 2.5rem;
+    border: 0;
+    border-radius: 50%;
+    display: grid;
+    inline-size: 2.5rem;
+    inset-block-start: var(--s-space-layout-lg);
+    inset-inline-end: var(--s-space-layout-lg);
+    place-items: center;
+    position: absolute;
+
+    svg {
+      block-size: var(--s-icon-size-sm);
+      fill: none;
+      inline-size: var(--s-icon-size-sm);
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-width: 1.8;
+    }
+  }
+</style>

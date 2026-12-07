@@ -2,6 +2,7 @@
 @import "./tokens/semantic.css";
 @import "./fonts.css";
 @import "./sheet.css";
+@import "./blinds.css";
 
 /*
 ----------------------------------------------------------------------------
@@ -40,6 +41,11 @@ Reset and base styles for the sakupi01.com desk design.
   max-inline-size: 100%;
 }
 
+/* Keep the width/height attributes for the aspect ratio, not a fixed height. */
+:where(img) {
+  block-size: auto;
+}
+
 :where(button, input, select, textarea) {
   color: inherit;
   font: inherit;
@@ -56,9 +62,15 @@ html {
   font-size: var(--s-font-size-base);
   line-height: var(--s-line-height-base);
   overscroll-behavior: none;
+
+  /* The desk colour follows the time dial; ease between its steps. */
+  transition: background-color var(--s-duration-slow) var(--s-ease-out);
 }
 
+/* Page content, then the footer at the bottom of the viewport or below. */
 body {
+  display: grid;
+  grid-template-rows: 1fr auto;
   min-block-size: 100svb;
   overflow-wrap: anywhere;
   text-rendering: optimizelegibility;

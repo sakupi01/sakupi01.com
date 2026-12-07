@@ -1,0 +1,82 @@
+---
+/**
+ * Asterisks that fade in and out around a piece of text, each on its own
+ * slow cycle. Decoration only. The parent must be positioned.
+ */
+interface Point {
+  /** Position relative to the parent box, in % (may go past 0–100). */
+  x: number;
+  y: number;
+  /** Seconds before the first twinkle, and length of one cycle. */
+  delay: number;
+  duration: number;
+  /** Relative size, around 1. */
+  size?: number;
+}
+
+interface Props {
+  points: readonly Point[];
+}
+
+const { points } = Astro.props;
+---
+
+<span class="sparkles" aria-hidden="true">
+  {
+    points.map(({ x, y, delay, duration, size = 1 }) => (
+      <span
+        class="sparkle"
+        style={`--x: ${x}%; --y: ${y}%; --delay: ${delay}s; --duration: ${duration}s; --size: ${size}`}
+      >
+        *
+      </span>
+    ))
+  }
+</span>
+
+<style>
+  .sparkles {
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .sparkle {
+    color: var(--s-color-text-secondary);
+    font-family: var(--s-font-family-body);
+    font-size: calc(var(--size) * 1.1rem);
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    line-height: 1;
+    opacity: 0.35;
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sparkle {
+      animation: twinkle var(--duration) ease-in-out var(--delay) infinite;
+      opacity: 0;
+    }
+  }
+
+  /* Mostly resting; a short, soft glint once per cycle. */
+  @keyframes twinkle {
+    0%,
+    62%,
+    100% {
+      opacity: 0;
+      scale: 0.85;
+    }
+
+    74% {
+      opacity: 0.75;
+      scale: 1;
+    }
+
+    86% {
+      opacity: 0.2;
+      scale: 0.95;
+    }
+  }
+</style>

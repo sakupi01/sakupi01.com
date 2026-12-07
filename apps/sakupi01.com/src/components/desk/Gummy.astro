@@ -1,0 +1,128 @@
+---
+import type { DeskObject } from "../../data/desk";
+
+interface Props {
+  object: DeskObject;
+}
+
+const { object } = Astro.props;
+const sheetId = `sheet-${object.id}`;
+const hintId = `hint-${object.id}`;
+---
+
+<li class="gummy-slot" data-gummy-slot>
+  <button
+    type="button"
+    class="gummy"
+    data-gummy={object.id}
+    data-shape={object.shape}
+    data-rotation="0"
+    style={`--gummy-color: var(--s-color-gummy-${object.color})`}
+    popovertarget={sheetId}
+    interestfor={hintId}
+  >
+    <span class="gummy-body" data-shape={object.shape} aria-hidden="true"
+    ></span>
+    <span class="gummy-label">{object.label}</span>
+  </button>
+  <span id={hintId} class="gummy-hint" popover="hint">{object.hint}</span>
+</li>
+
+<style>
+  .gummy-slot {
+    display: grid;
+    justify-items: center;
+  }
+
+  .gummy {
+    /* Size of the candy; the WebGL renderer fills this box. */
+    --body-inline: clamp(4.5rem, 3.5rem + 3svi, 6.5rem);
+
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--s-border-radius-md);
+    color: var(--s-color-text-hand);
+    display: grid;
+    gap: var(--s-space-gap-2xs);
+    justify-items: center;
+    padding: var(--s-space-layout-xs);
+    rotate: var(--gummy-rotation, 0deg);
+    touch-action: manipulation;
+    transition: translate var(--s-duration-base) var(--s-ease-spring);
+
+    /* With WebGL the candy wobbles instead; a lift would leave it behind. */
+    @media (hover: hover) {
+      :global(:root:not(.gummies-webgl)) &:hover {
+        translate: 0 -3px;
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: 0;
+    }
+  }
+
+  /* CSS stand-in for the candy, shown until (or unless) WebGL draws it. */
+  .gummy-body {
+    aspect-ratio: 6 / 5;
+    background:
+      radial-gradient(
+        circle at 32% 28%,
+        oklch(100% 0 0 / 70%) 0 8%,
+        transparent 18%
+      ),
+      radial-gradient(
+        circle at 60% 70%,
+        color-mix(in oklab, var(--gummy-color) 70%, black) 0%,
+        transparent 70%
+      ),
+      var(--gummy-color);
+    border-radius: 46% 54% 48% 52% / 55% 45% 55% 45%;
+    box-shadow:
+      inset -6px -8px 14px oklch(0% 0 0 / 22%),
+      inset 6px 8px 12px oklch(100% 0 0 / 40%),
+      0 12px 16px -8px oklch(30% 0.05 30 / 40%);
+    display: block;
+    inline-size: var(--body-inline);
+    opacity: 0.94;
+    transition: opacity var(--s-duration-base) var(--s-ease-out);
+
+    &[data-shape="heart"] {
+      border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+    }
+
+    &[data-shape="star"] {
+      border-radius: 40% 60% 42% 58% / 48% 40% 60% 52%;
+    }
+
+    &[data-shape="drop"] {
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    }
+
+    :global(.gummies-webgl) & {
+      background: none;
+      box-shadow: none;
+      opacity: 0;
+    }
+  }
+
+  .gummy-label {
+    font-family: var(--s-font-family-hand);
+    font-size: var(--s-font-size-hand);
+    line-height: var(--s-line-height-tight);
+  }
+
+  .gummy-hint {
+    background-color: var(--s-color-text-primary);
+    border: 0;
+    border-radius: var(--s-border-radius-sm);
+    color: var(--s-color-surface-sheet);
+    font-size: var(--s-font-size-xs);
+    inset: auto;
+    margin: var(--s-space-gutter-xs);
+    padding: var(--s-space-layout-2xs) var(--s-space-layout-xs);
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+  }
+</style>

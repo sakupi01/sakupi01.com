@@ -158,6 +158,11 @@ import SiteMark from "../../components/SiteMark.astro";
 
     /* Room for the time dial at the bottom of the viewport. */
     padding-block-end: calc(var(--s-space-layout-2xl) * 2);
+
+    /* Above the tree and blind shadows, like the sheets the gummies open:
+       text to read stays out of the shade. */
+    position: relative;
+    z-index: var(--s-z-index-sheet);
   }
 
   :global(body.sheet-page > .site-footer) {

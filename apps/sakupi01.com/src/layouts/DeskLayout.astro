@@ -5,6 +5,7 @@ import { site } from "../data/site";
 import TimeInit from "../components/TimeInit.astro";
 import TimeDial from "../components/TimeDial.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import LightField from "../components/LightField.astro";
 
 interface Props {
   pageTitle?: string;
@@ -90,6 +91,26 @@ const speculationRules = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={site.title} />
 
+    <!-- Lets CSS hide what scripts are about to lay out (e.g. the gummies
+         before they are scattered), without hiding it when scripts are off. -->
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      // Module scripts may run after the page is revealed; keep the blinds
+      // transition that revealed it for onBlinds() in scripts/blinds.ts.
+      addEventListener(
+        "pagereveal",
+        (event) => {
+          if (event.viewTransition) {
+            window.deskRevealTransition = event.viewTransition.finished;
+            // Another navigation can abort it; `finished` still settles.
+            event.viewTransition.ready.catch((reason) => {
+              console.warn("Blinds transition skipped:", reason);
+            });
+          }
+        },
+        { once: true }
+      );
+    </script>
     <TimeInit />
 
     <!-- Latin fonts are self-hosted (styles/fonts.css): preload the two that
@@ -142,6 +163,7 @@ const speculationRules = {
   <body class={bodyClass}>
     <slot />
     <SiteFooter />
+    <LightField />
     <TimeDial />
   </body>
 </html>

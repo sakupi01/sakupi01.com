@@ -1,0 +1,93 @@
+---
+import Sparkles from "../Sparkles.astro";
+
+// Lines of the introduction, each set at its own indent like notes jotted
+// on paper. Indents are in `ch`, gaps before a line in line heights.
+const lines = [
+  { text: "a front-end developer,", indent: 6, gap: 0.4 },
+  { text: "design technologist,", indent: 14, gap: 0.2 },
+  { text: "and an enthusiast of", indent: 2, gap: 1.1 },
+  { text: "all things about Web & UI.", indent: 10, gap: 0.2 },
+];
+
+// Asterisks in the open spaces between the lines (% of the hero box). They
+// stay inside the box: the canvas version draws nothing outside it.
+const sparkles = [
+  { x: 80, y: 6, delay: 0.6, duration: 7 },
+  { x: 93, y: 17, delay: 3.4, duration: 9, size: 0.8 },
+  { x: 3, y: 47, delay: 1.9, duration: 8 },
+  { x: 62, y: 55, delay: 5.2, duration: 10, size: 0.9 },
+  { x: 34, y: 58, delay: 2.6, duration: 7.5, size: 0.8 },
+  { x: 6, y: 92, delay: 4.3, duration: 8.5 },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <Sparkles points={sparkles} />
+  <h1 id="hero-title" class="hero-name">Hi I'm saku !</h1>
+  <p class="hero-lines" lang="en">
+    {
+      lines.map(({ text, indent, gap }) => (
+        <span class="hero-line" style={`--indent: ${indent}; --gap: ${gap}`}>
+          {text}
+        </span>
+      ))
+    }
+  </p>
+</section>
+
+<style>
+  .hero {
+    /* Without HTML-in-Canvas: a plain offset shadow that follows the sun
+       (the --light-* values come from desk-time.ts). */
+    --shadow-reach: calc(var(--light-shadow-length, 0.5) * 3px);
+
+    inline-size: max-content;
+    max-inline-size: 100%;
+    position: relative;
+    text-shadow: calc(var(--light-shadow-x, 0) * var(--shadow-reach))
+      calc(var(--light-shadow-y, 1) * var(--shadow-reach))
+      calc(1px + var(--shadow-reach))
+      color-mix(
+        in oklab,
+        oklch(25% 0.03 40) calc(var(--light-strength, 0.6) * 28%),
+        transparent
+      );
+
+    /* In the canvas, hero-canvas.ts draws a cast shadow instead. */
+    :global(.hero-in-canvas) & {
+      text-shadow: none;
+    }
+  }
+
+  /* hero-canvas.ts wraps the hero in this canvas and sizes it. */
+  :global(.hero-canvas) {
+    display: block;
+    max-inline-size: none;
+  }
+
+  .hero-name {
+    font-family: var(--s-font-family-display);
+    font-size: var(--s-font-size-hero);
+    letter-spacing: -0.01em;
+    line-height: var(--s-line-height-tight);
+  }
+
+  .hero-lines {
+    font-size: var(--s-font-size-lg);
+    line-height: var(--s-line-height-snug);
+    margin-block-start: var(--s-space-gutter-sm);
+  }
+
+  .hero-line {
+    display: block;
+    padding-block-start: calc(var(--gap) * 1lh);
+    padding-inline-start: calc(var(--indent) * 1ch);
+  }
+
+  @media (width < 30rem) {
+    .hero-line {
+      padding-inline-start: calc(var(--indent) * 0.5ch);
+    }
+  }
+</style>

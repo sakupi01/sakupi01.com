@@ -1,17 +1,45 @@
 ---
-import { NIGHT_END, NIGHT_START } from "../scripts/time-of-day";
-import { TIME_STORAGE_KEY } from "../scripts/desk-time";
+import {
+  MINUTES_PER_DAY,
+  NIGHT_END,
+  NIGHT_START,
+  ambientAt,
+  toCssOklch,
+} from "../scripts/time-of-day";
+import { AMBIENT_PROPERTY, TIME_STORAGE_KEY } from "../scripts/desk-time";
+
+// Desk colour every 30 minutes, so the first paint is close to what the
+// time dial computes exactly once its script runs.
+const AMBIENT_STEP = 30;
+const ambientTable = Array.from(
+  { length: MINUTES_PER_DAY / AMBIENT_STEP },
+  (_, i) => toCssOklch(ambientAt(i * AMBIENT_STEP))
+);
 ---
 
-<!-- Picks day or night before first paint, from the time chosen on the dial
-     in this tab or else the device clock. Mirrors parseSavedMinutes() and
-     isNight() in time-of-day.ts, which this inline script cannot import. -->
-<script is:inline define:vars={{ NIGHT_START, NIGHT_END, TIME_STORAGE_KEY }}>
+<!-- Picks day or night and the desk colour before first paint, from the time
+     chosen on the dial in this tab or else the device clock. Mirrors
+     parseSavedMinutes() and isNight() in time-of-day.ts, which this inline
+     script cannot import. -->
+<script
+  is:inline
+  define:vars={{
+    MINUTES_PER_DAY,
+    NIGHT_START,
+    NIGHT_END,
+    TIME_STORAGE_KEY,
+    AMBIENT_PROPERTY,
+    AMBIENT_STEP,
+    ambientTable,
+  }}
+>
   let minutes = null;
   try {
     const raw = sessionStorage.getItem(TIME_STORAGE_KEY);
     const value = raw === null || raw.trim() === "" ? NaN : Number(raw);
-    if (Number.isInteger(value) && value >= 0 && value < 1440) minutes = value;
+    if (Number.isInteger(value) && value >= 0 && value < MINUTES_PER_DAY) {
+      minutes = value;
+    }
   } catch {
     // Storage blocked: use the clock.
   }
@@ -19,8 +47,10 @@ import { TIME_STORAGE_KEY } from "../scripts/desk-time";
     const now = new Date();
     minutes = now.getHours() * 60 + now.getMinutes();
   }
-  document.documentElement.classList.toggle(
-    "dark",
-    minutes >= NIGHT_START || minutes < NIGHT_END
+  const root = document.documentElement;
+  root.classList.toggle("dark", minutes >= NIGHT_START || minutes < NIGHT_END);
+  root.style.setProperty(
+    AMBIENT_PROPERTY,
+    ambientTable[Math.floor(minutes / AMBIENT_STEP)]
   );
 </script>

@@ -16,7 +16,7 @@ Raw values only. Components use the semantic tokens in semantic.css.
   /* Ink */
   --p-color-ink-900: oklch(24% 0.006 30);
   --p-color-ink-700: oklch(38% 0.01 35);
-  --p-color-ink-500: oklch(47% 0.012 40);
+  --p-color-ink-500: oklch(44% 0.012 40);
 
   /* Desk and paper, by night */
   --p-color-night-900: oklch(19% 0.018 285);

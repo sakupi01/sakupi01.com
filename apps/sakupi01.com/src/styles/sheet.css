@@ -23,10 +23,13 @@ the gummies open). Large rounded top-left corner, scrolls on its own.
   letter-spacing: -0.02em;
   line-height: var(--s-line-height-tight);
   padding-block-end: var(--s-space-layout-lg);
+
+  /* Anchors the sparkles around the title. */
+  position: relative;
   text-align: center;
 }
 
-/* Label / value pairs under the title ("The Premise  A free apartment…"). */
+/* Label / value pairs under the title ("Last updated  2026-11-28"). */
 .sheet-facts {
   display: grid;
   font-size: var(--s-font-size-sm);

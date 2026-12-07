@@ -35,12 +35,10 @@ const links = [
     justify-content: space-between;
     padding: var(--s-space-layout-md) var(--s-space-layout-lg);
 
-    /* On narrow screens the fixed time dial would cover the footer. */
-    @media (width < 48rem) {
-      padding-block-end: calc(
-        var(--s-space-layout-2xl) + var(--s-space-layout-xl)
-      );
-    }
+    /* Room for the fixed time dial, so it never covers the links. */
+    padding-block-end: calc(
+      var(--s-space-layout-2xl) + var(--s-space-layout-xl)
+    );
   }
 
   .links {

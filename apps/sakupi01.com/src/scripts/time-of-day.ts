@@ -69,7 +69,8 @@ export interface Light {
 
 const DAY_LENGTH = NIGHT_START - NIGHT_END;
 const NIGHT_LENGTH = MINUTES_PER_DAY - DAY_LENGTH;
-const MOON_STRENGTH = 0.22;
+/** Strength of the moon's light (lightAt().strength at night). */
+export const MOON_STRENGTH = 0.22;
 const MAX_SHADOW_LENGTH = 2.5;
 
 /**
@@ -96,6 +97,75 @@ export function lightAt(minutes: number): Light {
     shadowLength: Math.min(MAX_SHADOW_LENGTH, 0.35 / (elevation + 0.12)),
     strength: night ? MOON_STRENGTH : 0.45 + 0.55 * elevation,
   };
+}
+
+export interface Oklch {
+  l: number;
+  c: number;
+  h: number;
+}
+
+type Stop = readonly [minutes: number, color: Oklch];
+
+/*
+ * Desk colour through the day. Day stops keep lightness ≥ 0.92 so secondary
+ * text keeps 4.5:1; night stops stay dark enough for the light text.
+ * Night stops use minutes past NIGHT_START so they increase monotonically.
+ */
+const DAY_STOPS: readonly Stop[] = [
+  [NIGHT_END, { l: 0.92, c: 0.045, h: 10 }], // dawn, rosy
+  [6 * 60, { l: 0.93, c: 0.045, h: 40 }], // sunrise, peach
+  [7 * 60 + 30, { l: 0.945, c: 0.022, h: 50 }],
+  [10 * 60, { l: 0.95, c: 0.016, h: 55 }], // morning
+  [15 * 60, { l: 0.95, c: 0.02, h: 65 }], // afternoon
+  [16 * 60 + 30, { l: 0.935, c: 0.045, h: 72 }], // golden hour
+  [18 * 60, { l: 0.92, c: 0.06, h: 52 }], // sunset, orange
+  [NIGHT_START - 1, { l: 0.92, c: 0.055, h: 22 }], // afterglow, rose
+];
+
+const NIGHT_STOPS: readonly Stop[] = [
+  [0, { l: 0.23, c: 0.035, h: 330 }], // dusk, violet
+  [2 * 60, { l: 0.2, c: 0.025, h: 290 }],
+  [7 * 60, { l: 0.18, c: 0.02, h: 275 }], // 02:00, deep night
+  [9 * 60 + 30, { l: 0.21, c: 0.03, h: 300 }],
+  [NIGHT_LENGTH - 1, { l: 0.23, c: 0.035, h: 320 }], // before dawn
+];
+
+function mixHue(from: number, to: number, t: number): number {
+  const delta = ((((to - from) % 360) + 540) % 360) - 180;
+  return (from + delta * t + 360) % 360;
+}
+
+function interpolate(stops: readonly Stop[], at: number): Oklch {
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (at <= first[0]) return first[1];
+  if (at >= last[0]) return last[1];
+  for (let i = 1; i < stops.length; i++) {
+    const [endAt, end] = stops[i];
+    if (at > endAt) continue;
+    const [startAt, start] = stops[i - 1];
+    const t = (at - startAt) / (endAt - startAt);
+    return {
+      l: start.l + (end.l - start.l) * t,
+      c: start.c + (end.c - start.c) * t,
+      h: mixHue(start.h, end.h, t),
+    };
+  }
+  return last[1];
+}
+
+/** Colour of the desk at a given minute, interpolated linearly in OKLCH
+ *  between the stops above. */
+export function ambientAt(minutes: number): Oklch {
+  const m = normalizeMinutes(minutes);
+  if (!isNight(m)) return interpolate(DAY_STOPS, m);
+  const sinceDusk = (m - NIGHT_START + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return interpolate(NIGHT_STOPS, sinceDusk);
+}
+
+export function toCssOklch({ l, c, h }: Oklch): string {
+  return `oklch(${(l * 100).toFixed(2)}% ${c.toFixed(4)} ${h.toFixed(1)})`;
 }
 
 /** "4:07 pm", the format the time dial shows. */

@@ -1,0 +1,47 @@
+<!-- Shadows of the tree, a bird and the window blinds over the whole page.
+     Visual only: it lets clicks through and is hidden from assistive tech. -->
+<canvas class="light-field" data-light-canvas aria-hidden="true"></canvas>
+
+<style>
+  .light-field {
+    block-size: 100%;
+    inline-size: 100%;
+    inset: 0;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    position: fixed;
+    z-index: var(--s-z-index-light);
+
+    &[data-blend="screen"] {
+      mix-blend-mode: screen;
+    }
+  }
+</style>
+
+<script>
+  import { startLightField } from "../scripts/light-field";
+  import { onBlinds } from "../scripts/blinds";
+
+  /** How long the blind's shadow takes to open after the blinds go up. */
+  const SHADOW_OPEN_MS = 1400;
+
+  const canvas = document.querySelector<HTMLCanvasElement>(
+    "[data-light-canvas]"
+  );
+  if (!canvas) throw new Error("LightField canvas is missing");
+
+  // The shadows are decoration, but the blinds that reveal this page must be
+  // followed from the start, so the field starts right away.
+  const field = startLightField(canvas);
+  if (field === null) {
+    // No 2D context: the page simply has no shadows.
+    canvas.hidden = true;
+  } else {
+    // While the blinds are down, so is their shadow; it opens once they
+    // are up again.
+    onBlinds((finished) => {
+      void field.setBlinds(1, 0);
+      void finished.then(() => field.setBlinds(0, SHADOW_OPEN_MS));
+    });
+  }
+</script>
