@@ -1,0 +1,26 @@
+---
+import { NIGHT_END, NIGHT_START } from "../scripts/time-of-day";
+import { TIME_STORAGE_KEY } from "../scripts/desk-time";
+---
+
+<!-- Picks day or night before first paint, from the time chosen on the dial
+     in this tab or else the device clock. Mirrors parseSavedMinutes() and
+     isNight() in time-of-day.ts, which this inline script cannot import. -->
+<script is:inline define:vars={{ NIGHT_START, NIGHT_END, TIME_STORAGE_KEY }}>
+  let minutes = null;
+  try {
+    const raw = sessionStorage.getItem(TIME_STORAGE_KEY);
+    const value = raw === null || raw.trim() === "" ? NaN : Number(raw);
+    if (Number.isInteger(value) && value >= 0 && value < 1440) minutes = value;
+  } catch {
+    // Storage blocked: use the clock.
+  }
+  if (minutes === null) {
+    const now = new Date();
+    minutes = now.getHours() * 60 + now.getMinutes();
+  }
+  document.documentElement.classList.toggle(
+    "dark",
+    minutes >= NIGHT_START || minutes < NIGHT_END
+  );
+</script>

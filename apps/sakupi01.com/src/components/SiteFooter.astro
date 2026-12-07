@@ -1,0 +1,51 @@
+---
+import { bugReportHref, emailHref, origins } from "@sakupi01/layout";
+
+const links = [
+  { label: "privacy", href: "/privacy/" },
+  { label: "about", href: `${origins.blog}/about/` },
+  { label: "contact", href: emailHref },
+  { label: "colophon", href: `${origins.colophon}/` },
+  { label: "report a broken page", href: bugReportHref },
+];
+---
+
+<footer class="site-footer">
+  <nav aria-label="Site">
+    <ul class="links">
+      {
+        links.map(({ label, href }) => (
+          <li>
+            <a href={href}>{label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <p class="copyright">© {new Date().getFullYear()} saku</p>
+</footer>
+
+<style>
+  .site-footer {
+    color: var(--s-color-text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--s-font-size-xs);
+    gap: var(--s-space-gap-xs) var(--s-space-gap-md);
+    justify-content: space-between;
+    padding: var(--s-space-layout-md) var(--s-space-layout-lg);
+
+    /* On narrow screens the fixed time dial would cover the footer. */
+    @media (width < 48rem) {
+      padding-block-end: calc(
+        var(--s-space-layout-2xl) + var(--s-space-layout-xl)
+      );
+    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-space-gap-xs) var(--s-space-gap-md);
+  }
+</style>

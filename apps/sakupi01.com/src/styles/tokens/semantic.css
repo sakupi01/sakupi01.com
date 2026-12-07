@@ -1,0 +1,133 @@
+/*
+----------------------------------------------------------------------------
+Semantic tokens for the sakupi01.com desk design: --s- prefix.
+
+Names follow the categories that the custom/token-scope stylelint rule
+expects (font-size → --s-font-size-*, padding → --s-space-layout-*, ...).
+Colors switch between day and night through light-dark(); the time dial sets
+`color-scheme` on the root (see global.css).
+----------------------------------------------------------------------------
+*/
+
+:where(html) {
+  /* Colors: surfaces */
+  --s-color-surface-desk: light-dark(
+    var(--p-color-blush-100),
+    var(--p-color-night-900)
+  );
+  --s-color-surface-sheet: light-dark(
+    var(--p-color-white),
+    var(--p-color-night-800)
+  );
+  --s-color-surface-chip: light-dark(
+    var(--p-color-blush-50),
+    var(--p-color-night-700)
+  );
+
+  /* Colors: text */
+  --s-color-text-primary: light-dark(
+    var(--p-color-ink-900),
+    var(--p-color-night-100)
+  );
+  --s-color-text-secondary: light-dark(
+    var(--p-color-ink-500),
+    var(--p-color-night-300)
+  );
+  --s-color-text-hand: light-dark(
+    var(--p-color-ink-700),
+    var(--p-color-night-300)
+  );
+
+  /* Colors: lines and focus */
+  --s-color-border-subtle: light-dark(
+    var(--p-color-blush-200),
+    var(--p-color-night-700)
+  );
+  --s-color-focus: light-dark(var(--p-color-ink-900), var(--p-color-night-100));
+
+  /* Colors: gummy accents (same by day and night; the renderer dims them) */
+  --s-color-gummy-red: var(--p-color-gummy-red);
+  --s-color-gummy-yellow: var(--p-color-gummy-yellow);
+  --s-color-gummy-green: var(--p-color-gummy-green);
+  --s-color-gummy-pink: var(--p-color-gummy-pink);
+  --s-color-gummy-blue: var(--p-color-gummy-blue);
+
+  /* Typography: families. Latin fonts are self-hosted (fonts.css); Zen Kaku
+     Gothic New comes from Google Fonts because it ships in 100+ subsets. */
+  --s-font-family-display:
+    "Instrument Serif", "Zen Kaku Gothic New", ui-serif, serif;
+  --s-font-family-body:
+    "Figtree", "Zen Kaku Gothic New", ui-sans-serif, system-ui, sans-serif;
+  --s-font-family-hand: "Caveat", "Zen Kaku Gothic New", cursive;
+
+  /* Typography: sizes */
+  --s-font-size-xs: 0.8125rem;
+  --s-font-size-sm: 0.875rem;
+  --s-font-size-base: 1rem;
+  --s-font-size-lg: 1.25rem;
+  --s-font-size-hand: 1.5rem;
+  --s-font-size-hero: clamp(2.5rem, 1.75rem + 3svi, 3.75rem);
+  --s-font-size-display: clamp(3.5rem, 2rem + 7svi, 6.5rem);
+
+  /* Typography: line heights and weights */
+  --s-line-height-tight: 1.05;
+  --s-line-height-snug: 1.35;
+  --s-line-height-base: 1.7;
+  --s-line-height-ja: 1.9;
+  --s-font-weight-regular: 400;
+  --s-font-weight-medium: 500;
+  --s-font-weight-semibold: 600;
+
+  /* Space: padding (layout), margins (gutter), gaps (gap) */
+  --s-space-layout-2xs: 0.25rem;
+  --s-space-layout-xs: 0.5rem;
+  --s-space-layout-sm: 0.75rem;
+  --s-space-layout-md: 1rem;
+  --s-space-layout-lg: 1.5rem;
+  --s-space-layout-xl: 2.5rem;
+  --s-space-layout-2xl: 4rem;
+  --s-space-gutter-2xs: 0.25rem;
+  --s-space-gutter-xs: 0.5rem;
+  --s-space-gutter-sm: 1rem;
+  --s-space-gutter-md: 1.5rem;
+  --s-space-gutter-lg: 2.5rem;
+  --s-space-gap-2xs: 0.25rem;
+  --s-space-gap-xs: 0.5rem;
+  --s-space-gap-sm: 0.75rem;
+  --s-space-gap-md: 1.25rem;
+  --s-space-gap-lg: 2rem;
+
+  /* Shape */
+  --s-border-width-thin: 1px;
+  --s-border-radius-sm: 8px;
+  --s-border-radius-md: 16px;
+  --s-border-radius-sheet: 48px;
+  --s-border-radius-pill: 999px;
+
+  /* Elevation */
+  --s-shadow-sheet:
+    0 0 0 var(--s-border-width-thin)
+      light-dark(oklch(24% 0.006 30 / 4%), oklch(100% 0 0 / 6%)),
+    -24px 0 48px -32px oklch(30% 0.04 30 / 25%);
+  --s-shadow-chip: 0 6px 18px -10px oklch(30% 0.04 30 / 35%);
+
+  /* Sizes */
+  --s-container-sheet: 46rem;
+  --s-container-prose: 38rem;
+  --s-icon-size-sm: 1.25rem;
+  --s-icon-size-md: 1.75rem;
+
+  /* Motion */
+  --s-duration-fast: 150ms;
+  --s-duration-base: 300ms;
+  --s-duration-slow: 600ms;
+  --s-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --s-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --s-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Stacking, bottom to top (sheets live in the top layer) */
+  --s-z-index-desk: 0;
+  --s-z-index-objects: 1;
+  --s-z-index-light: 2;
+  --s-z-index-chrome: 3;
+}

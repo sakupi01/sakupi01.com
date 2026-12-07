@@ -1,0 +1,328 @@
+<!-- Time of day and sound, at the bottom of every page. Hidden until the
+     script runs, because the dial does nothing without it. -->
+<div class="time-dial" data-time-dial hidden>
+  <div class="readout">
+    <output class="time" for="time-dial-range" data-time-output></output>
+    <button type="button" class="now" data-time-now hidden>
+      back to now
+    </button>
+  </div>
+  <div class="controls">
+    <label class="track">
+      <span class="visually-hidden">Time of day</span>
+      <input
+        id="time-dial-range"
+        type="range"
+        min="0"
+        max="1439"
+        step="15"
+        data-time-range
+      />
+    </label>
+    <button type="button" class="sound" aria-pressed="true" data-sound-toggle>
+      <span class="visually-hidden">Sound</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path
+          class="speaker"
+          d="M11 5 6.5 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.5l4.5 4z"></path>
+        <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+        <path class="wave" d="M18.5 5.5a9 9 0 0 1 0 13"></path>
+        <path class="mute" d="m16 9 5 6m0-6-5 6"></path>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .time-dial {
+    --track-night: oklch(32% 0.05 280);
+    --track-dawn: oklch(83% 0.07 20);
+    --track-day: oklch(95% 0.03 85);
+    --track-dusk: oklch(78% 0.11 55);
+
+    display: grid;
+    gap: var(--s-space-gap-xs);
+    inset-block-end: max(var(--s-space-layout-md), env(safe-area-inset-bottom));
+    inset-inline: 0;
+    justify-items: center;
+    margin-inline: auto;
+    pointer-events: none;
+    position: fixed;
+    z-index: var(--s-z-index-chrome);
+
+    &[hidden] {
+      display: none;
+    }
+
+    /* Pages with a sheet keep the dial on the desk, off the text. */
+    :global(body.sheet-page) & {
+      inset-inline-end: auto;
+      inset-inline-start: var(--s-space-layout-lg);
+      margin-inline: 0;
+
+      @media (width < 48rem) {
+        inset-inline-end: 0;
+        margin-inline: auto;
+      }
+    }
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+
+  .readout {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-space-gap-xs);
+    justify-content: center;
+  }
+
+  .time,
+  .now {
+    background-color: color-mix(
+      in oklab,
+      var(--s-color-text-primary) 85%,
+      var(--s-color-surface-desk)
+    );
+    border: 0;
+    border-radius: var(--s-border-radius-pill);
+    color: var(--s-color-surface-sheet);
+    font-size: var(--s-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--s-line-height-snug);
+    padding: var(--s-space-layout-2xs) var(--s-space-layout-sm);
+  }
+
+  .now {
+    background-color: transparent;
+    color: var(--s-color-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-space-gap-xs);
+    justify-content: center;
+  }
+
+  .track {
+    backdrop-filter: blur(8px);
+    background-color: color-mix(
+      in oklab,
+      var(--s-color-surface-sheet) 92%,
+      transparent
+    );
+    border-radius: var(--s-border-radius-pill);
+    box-shadow: var(--s-shadow-chip);
+    display: block;
+    padding: var(--s-space-layout-xs) var(--s-space-layout-sm);
+  }
+
+  input {
+    /* Thumb size; also the inset that keeps the sky gradient under it. */
+    --thumb: 1.375rem;
+
+    appearance: none;
+    background: linear-gradient(
+      to right,
+      var(--track-night) 0%,
+      var(--track-night) 19%,
+      var(--track-dawn) 25%,
+      var(--track-day) 31%,
+      var(--track-day) 64%,
+      var(--track-dusk) 72%,
+      var(--track-night) 80%,
+      var(--track-night) 100%
+    );
+    block-size: 0.375rem;
+    border-radius: var(--s-border-radius-pill);
+    cursor: pointer;
+    display: block;
+    inline-size: 10rem;
+    margin: 0;
+  }
+
+  /* Sun by day; a crescent moon (a disc minus an offset disc) by night. */
+  input::-webkit-slider-thumb {
+    appearance: none;
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        oklch(86% 0.15 80) 0 38%,
+        oklch(86% 0.15 80 / 35%) 40% 60%,
+        transparent 62%
+      ),
+      oklch(100% 0 0);
+    block-size: var(--thumb);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px oklch(20% 0.02 30 / 35%);
+    inline-size: var(--thumb);
+  }
+
+  input::-moz-range-thumb {
+    background:
+      radial-gradient(
+        circle at 50% 50%,
+        oklch(86% 0.15 80) 0 38%,
+        oklch(86% 0.15 80 / 35%) 40% 60%,
+        transparent 62%
+      ),
+      oklch(100% 0 0);
+    block-size: var(--thumb);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px oklch(20% 0.02 30 / 35%);
+    inline-size: var(--thumb);
+  }
+
+  :global(:root.dark) input::-webkit-slider-thumb {
+    background:
+      radial-gradient(
+        circle at 66% 38%,
+        oklch(28% 0.03 280) 0 34%,
+        transparent 36%
+      ),
+      radial-gradient(
+        circle at 50% 50%,
+        oklch(93% 0.03 90) 0 44%,
+        transparent 46%
+      ),
+      oklch(28% 0.03 280);
+  }
+
+  :global(:root.dark) input::-moz-range-thumb {
+    background:
+      radial-gradient(
+        circle at 66% 38%,
+        oklch(28% 0.03 280) 0 34%,
+        transparent 36%
+      ),
+      radial-gradient(
+        circle at 50% 50%,
+        oklch(93% 0.03 90) 0 44%,
+        transparent 46%
+      ),
+      oklch(28% 0.03 280);
+  }
+
+  .sound {
+    backdrop-filter: blur(8px);
+    background-color: color-mix(
+      in oklab,
+      var(--s-color-surface-sheet) 92%,
+      transparent
+    );
+    block-size: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: var(--s-shadow-chip);
+    display: grid;
+    inline-size: 2.25rem;
+    place-items: center;
+    transition: scale var(--s-duration-fast) var(--s-ease-spring);
+
+    &:active {
+      scale: 0.92;
+    }
+
+    svg {
+      block-size: var(--s-icon-size-sm);
+      fill: none;
+      inline-size: var(--s-icon-size-sm);
+      stroke: currentcolor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.6;
+    }
+
+    .speaker {
+      fill: currentcolor;
+    }
+
+    .mute {
+      display: none;
+    }
+
+    &[aria-pressed="false"] {
+      .wave {
+        display: none;
+      }
+
+      .mute {
+        display: inline;
+      }
+    }
+  }
+</style>
+
+<script>
+  import {
+    followClock,
+    getTimeState,
+    initDeskTime,
+    onTimeChange,
+    setUserMinutes,
+    type TimeState,
+  } from "../scripts/desk-time";
+  import { describeTime, formatTime, isNight } from "../scripts/time-of-day";
+  import { isSoundOn, playSound, setSoundOn } from "../scripts/sound";
+
+  const dial = document.querySelector<HTMLElement>("[data-time-dial]");
+  const range = dial?.querySelector<HTMLInputElement>("[data-time-range]");
+  const output = dial?.querySelector<HTMLOutputElement>("[data-time-output]");
+  const nowButton = dial?.querySelector<HTMLButtonElement>("[data-time-now]");
+  const soundButton = dial?.querySelector<HTMLButtonElement>(
+    "[data-sound-toggle]"
+  );
+
+  if (!dial || !range || !output || !nowButton || !soundButton) {
+    throw new Error("TimeDial markup is missing a part");
+  }
+
+  const render = ({ minutes, following }: TimeState): void => {
+    output.value = formatTime(minutes);
+    range.value = String(minutes);
+    range.setAttribute("aria-valuetext", describeTime(minutes));
+    nowButton.hidden = following;
+  };
+
+  initDeskTime();
+  render(getTimeState());
+  dial.hidden = false;
+
+  onTimeChange((next, previous) => {
+    render(next);
+    if (
+      isNight(next.minutes) !== isNight(previous.minutes) &&
+      !next.following
+    ) {
+      playSound("light-dark-toggle");
+    }
+  });
+
+  range.addEventListener("input", () => {
+    setUserMinutes(Number(range.value));
+  });
+
+  nowButton.addEventListener("click", () => {
+    followClock();
+    range.focus();
+  });
+
+  const renderSound = (on: boolean): void => {
+    soundButton.setAttribute("aria-pressed", String(on));
+  };
+  renderSound(isSoundOn());
+
+  soundButton.addEventListener("click", () => {
+    const on = !isSoundOn();
+    setSoundOn(on);
+    renderSound(on);
+    playSound(on ? "sound-on" : "sound-off", { force: true });
+  });
+</script>

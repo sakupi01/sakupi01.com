@@ -6,22 +6,18 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "pnpm check:typecheck && pnpm check:lint && pnpm check:format",
+    "check": "pnpm check:typecheck && pnpm check:lint && pnpm check:format && pnpm test",
     "check:format": "prettier --check .",
     "check:lint": "eslint .",
     "check:typecheck": "astro sync && tsc --noEmit",
     "fix:format": "prettier --write .",
-    "fix:lint": "eslint --fix ."
+    "fix:lint": "eslint --fix .",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "@sakupi01/layout": "workspace:*",
-    "@sakupi01/style": "workspace:*",
     "astro": "^7.3.8",
-    "jsdom": "^26.0.0",
     "sharp": "catalog:"
-  },
-  "devDependencies": {
-    "@types/jsdom": "21.1.7"
   },
   "packageManager": "pnpm@10.28.0"
 }

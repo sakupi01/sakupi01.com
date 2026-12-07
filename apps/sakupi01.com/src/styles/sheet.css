@@ -1,0 +1,79 @@
+/*
+----------------------------------------------------------------------------
+Sheet: the white page laid on the desk (privacy page, and the panels that
+the gummies open). Large rounded top-left corner, scrolls on its own.
+----------------------------------------------------------------------------
+*/
+
+.sheet {
+  background-color: var(--s-color-surface-sheet);
+  border-start-start-radius: var(--s-border-radius-sheet);
+  box-shadow: var(--s-shadow-sheet);
+  color: var(--s-color-text-primary);
+  container: sheet / inline-size;
+  overscroll-behavior: contain;
+  padding: var(--s-space-layout-2xl) var(--s-space-layout-xl);
+}
+
+.sheet-title {
+  border-block-end: var(--s-border-width-thin) solid
+    var(--s-color-border-subtle);
+  font-family: var(--s-font-family-display);
+  font-size: var(--s-font-size-display);
+  letter-spacing: -0.02em;
+  line-height: var(--s-line-height-tight);
+  padding-block-end: var(--s-space-layout-lg);
+  text-align: center;
+}
+
+/* Label / value pairs under the title ("The Premise  A free apartment…"). */
+.sheet-facts {
+  display: grid;
+  font-size: var(--s-font-size-sm);
+  gap: var(--s-space-gap-xs) var(--s-space-gap-md);
+  grid-template-columns: max-content 1fr;
+  line-height: var(--s-line-height-snug);
+  margin-block-start: var(--s-space-gutter-md);
+
+  dt {
+    color: var(--s-color-text-secondary);
+  }
+}
+
+.prose {
+  font-size: var(--s-font-size-lg);
+  line-height: var(--s-line-height-snug);
+  max-inline-size: var(--s-container-prose);
+
+  > * + * {
+    margin-block-start: var(--s-space-gutter-sm);
+  }
+
+  h3 {
+    font-family: var(--s-font-family-display);
+    font-size: var(--s-font-size-lg);
+    margin-block-start: var(--s-space-gutter-lg);
+  }
+
+  p:lang(ja) {
+    font-size: var(--s-font-size-base);
+    line-height: var(--s-line-height-ja);
+  }
+}
+
+.sheet-section {
+  margin-block-start: var(--s-space-gutter-lg);
+
+  > h2 {
+    color: var(--s-color-text-secondary);
+    font-size: var(--s-font-size-sm);
+    text-align: center;
+  }
+
+  > h2 + * {
+    border-block-start: var(--s-border-width-thin) solid
+      var(--s-color-border-subtle);
+    margin-block-start: var(--s-space-gutter-xs);
+    padding-block-start: var(--s-space-layout-md);
+  }
+}

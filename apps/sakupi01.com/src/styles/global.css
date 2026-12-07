@@ -1,0 +1,124 @@
+@import "./tokens/primitives.css";
+@import "./tokens/semantic.css";
+@import "./fonts.css";
+@import "./sheet.css";
+
+/*
+----------------------------------------------------------------------------
+Reset and base styles for the sakupi01.com desk design.
+----------------------------------------------------------------------------
+*/
+
+/* The time dial decides day or night; the init script adds .dark before
+   first paint, so the OS color scheme is deliberately not followed. */
+:root {
+  color-scheme: light;
+  text-size-adjust: none;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+}
+
+:where(ul, ol)[class] {
+  /* Safari drops list semantics with `list-style: none`; an empty string
+     hides the marker and keeps the list exposed to VoiceOver. */
+  list-style-type: "";
+  padding: 0;
+}
+
+:where(img, svg, canvas, video, iframe) {
+  display: block;
+  max-inline-size: 100%;
+}
+
+:where(button, input, select, textarea) {
+  color: inherit;
+  font: inherit;
+}
+
+:where(button) {
+  cursor: pointer;
+}
+
+html {
+  background-color: var(--s-color-surface-desk);
+  color: var(--s-color-text-primary);
+  font-family: var(--s-font-family-body);
+  font-size: var(--s-font-size-base);
+  line-height: var(--s-line-height-base);
+  overscroll-behavior: none;
+}
+
+body {
+  min-block-size: 100svb;
+  overflow-wrap: anywhere;
+  text-rendering: optimizelegibility;
+}
+
+:lang(ja) {
+  line-height: var(--s-line-height-ja);
+}
+
+:where(h1, h2, h3) {
+  font-weight: var(--s-font-weight-regular);
+  line-height: var(--s-line-height-snug);
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, currentcolor 35%, transparent);
+  text-decoration-thickness: var(--s-border-width-thin);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--s-duration-fast) var(--s-ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--s-color-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background-color: var(--s-color-text-primary);
+  color: var(--s-color-surface-sheet);
+}
+
+.visually-hidden {
+  block-size: 1px;
+  clip-path: inset(50%);
+  inline-size: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+
+/* Same-origin navigations animate between documents. Turned off for people
+   who prefer less motion. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}

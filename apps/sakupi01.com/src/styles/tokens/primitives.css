@@ -1,0 +1,34 @@
+/*
+----------------------------------------------------------------------------
+Primitive tokens for the sakupi01.com desk design: --p- prefix.
+
+Raw values only. Components use the semantic tokens in semantic.css.
+----------------------------------------------------------------------------
+*/
+
+:where(html) {
+  /* Desk and paper, by day */
+  --p-color-blush-50: oklch(97.5% 0.008 45);
+  --p-color-blush-100: oklch(94% 0.02 40);
+  --p-color-blush-200: oklch(90% 0.026 40);
+  --p-color-white: oklch(100% 0 0);
+
+  /* Ink */
+  --p-color-ink-900: oklch(24% 0.006 30);
+  --p-color-ink-700: oklch(38% 0.01 35);
+  --p-color-ink-500: oklch(47% 0.012 40);
+
+  /* Desk and paper, by night */
+  --p-color-night-900: oklch(19% 0.018 285);
+  --p-color-night-800: oklch(24.5% 0.016 285);
+  --p-color-night-700: oklch(32% 0.014 285);
+  --p-color-night-300: oklch(76% 0.012 285);
+  --p-color-night-100: oklch(93% 0.01 60);
+
+  /* Gummy accents */
+  --p-color-gummy-red: oklch(52% 0.2 25);
+  --p-color-gummy-yellow: oklch(80% 0.15 85);
+  --p-color-gummy-green: oklch(65% 0.13 145);
+  --p-color-gummy-pink: oklch(77% 0.11 0);
+  --p-color-gummy-blue: oklch(64% 0.13 255);
+}

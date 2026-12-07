@@ -1,0 +1,147 @@
+---
+import "../styles/global.css";
+import { origins } from "@sakupi01/layout";
+import { site } from "../data/site";
+import TimeInit from "../components/TimeInit.astro";
+import TimeDial from "../components/TimeDial.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+
+interface Props {
+  pageTitle?: string;
+  description?: string;
+  type?: "website" | "article";
+  /** Page-specific class on <body>, e.g. to lay out the desk. */
+  bodyClass?: string;
+}
+
+const {
+  pageTitle = site.title,
+  description = site.description,
+  type = "website",
+  bodyClass,
+} = Astro.props;
+
+const title =
+  pageTitle === site.title ? site.title : `${pageTitle} | ${site.title}`;
+const canonicalURL = new URL(Astro.url.pathname, site.url);
+const ogImage = `${site.url}${site.ogImage}`;
+
+// Prefetch likely navigations: same-origin pages, and the blog, which the
+// relative `/*` matcher cannot reach. Prefetch rather than prerender, so the
+// target's analytics snippet does not run early. New-tab links and feeds are
+// skipped.
+const blogBase = import.meta.env.PUBLIC_BLOG ?? `${origins.blog}/`;
+const blogOrigin = new URL(blogBase, Astro.url.href).origin;
+const skipNewTabsAndBots = [
+  { not: { selector_matches: "[rel~=nofollow]" } },
+  { not: { selector_matches: "[target=_blank]" } },
+];
+const speculationRules = {
+  prefetch: [
+    {
+      source: "document",
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { href_matches: "/feed.xml" } },
+          ...skipNewTabsAndBots,
+        ],
+      },
+      eagerness: "moderate",
+    },
+    {
+      source: "document",
+      where: {
+        and: [
+          { href_matches: `${blogOrigin}/*` },
+          { not: { href_matches: `${blogOrigin}/feed.xml` } },
+          ...skipNewTabsAndBots,
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="text-scale" content="scale" />
+    <meta name="description" content={description} />
+    <meta name="author" content={site.author} />
+    <meta name="keywords" content={site.keywords} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={site.title} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={site.title} />
+
+    <TimeInit />
+
+    <!-- Latin fonts are self-hosted (styles/fonts.css): preload the two that
+         render the first screen. Japanese text uses Zen Kaku Gothic New from
+         Google Fonts, which splits it into small unicode-range subsets. -->
+    <link
+      rel="preload"
+      href="/fonts/InstrumentSerif/InstrumentSerif-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/Figtree/Figtree-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500&display=swap"
+    />
+
+    <script
+      type="speculationrules"
+      is:inline
+      set:html={JSON.stringify(speculationRules)}
+    />
+
+    <script
+      is:inline
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-KC1QTQK44J"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        // eslint-disable-next-line prefer-rest-params
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-KC1QTQK44J");
+    </script>
+
+    <slot name="head" />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <SiteFooter />
+    <TimeDial />
+  </body>
+</html>

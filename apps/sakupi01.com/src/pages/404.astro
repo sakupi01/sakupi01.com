@@ -1,17 +1,39 @@
 ---
-import "@sakupi01/style";
-import "@sakupi01/style/sakupi01.com.css";
-import MinimalDocument from "@sakupi01/layout/components/MinimalDocument.astro";
-import GoneWrong from "@sakupi01/layout/components/GoneWrong.astro";
-import { site } from "../data/site";
+import DeskLayout from "../layouts/DeskLayout.astro";
+import SiteMark from "../components/SiteMark.astro";
 ---
 
-<MinimalDocument
-  site={site}
+<DeskLayout
   pageTitle="Not Found"
   description="This page could not be found."
-  type="website"
-  bodyClass="grid--centered"
+  bodyClass="not-found-page"
 >
-  <GoneWrong status={404} />
-</MinimalDocument>
+  <main class="not-found">
+    <h1 class="code">404</h1>
+    <p>Nothing on the desk here. This page could not be found.</p>
+    <SiteMark />
+  </main>
+</DeskLayout>
+
+<style>
+  :global(body.not-found-page) {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-block-size: 100svb;
+  }
+
+  .not-found {
+    align-content: center;
+    display: grid;
+    gap: var(--s-space-gap-md);
+    justify-items: center;
+    padding: var(--s-space-layout-xl);
+    text-align: center;
+  }
+
+  .code {
+    font-family: var(--s-font-family-display);
+    font-size: var(--s-font-size-display);
+    line-height: var(--s-line-height-tight);
+  }
+</style>
