@@ -1,10 +1,15 @@
 ---
+import type { PostRow } from "../utils/contents";
 import {
   convertToValidTimeDateString,
   formatShortDate,
-} from "../utils/formatRFC2822Date";
+} from "../utils/formatDate";
 
-// `showYear` is false where the rows are grouped under a year heading.
+interface Props extends PostRow {
+  /** False where the rows are grouped under a year heading. */
+  showYear?: boolean;
+}
+
 const { url, title, date, excerpt, showYear = true } = Astro.props;
 ---
 

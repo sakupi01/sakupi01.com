@@ -1,24 +1,5 @@
 ---
-import PostsByYear from "../../../components/PostsByYear.astro";
-import PostList from "../../../components/PostList.astro";
-import Layout from "../../../layouts/Layout.astro";
-import { allLifePosts } from "../../../utils/contents";
-import { postUrl } from "../../../utils/postUrl";
+import LifePage from "../index.astro";
 ---
 
-<Layout
-  pageTitle="Life Blog Archive"
-  description="Life Blog Archive"
-  url="/life/"
->
-  <PostList heading="Life" current="life">
-    <PostsByYear
-      posts={allLifePosts.map((post) => ({
-        url: postUrl(post),
-        title: post.data.title,
-        date: post.data.date,
-        excerpt: post.data.excerpt,
-      }))}
-    />
-  </PostList>
-</Layout>
+<LifePage />

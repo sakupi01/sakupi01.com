@@ -1,8 +1,16 @@
 ---
-import type { SlideItem } from "../data/slides";
-import { fetchSlides, formatRFC2822Date } from "../data/slides";
+import { fetchSlides } from "../data/slides";
 
 const slides = await fetchSlides();
+
+/** "Oct 18, 2026", read in the build machine's time zone. */
+function formatSlideDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(date));
+}
 ---
 
 <div class="carousel-container">
@@ -16,7 +24,7 @@ const slides = await fetchSlides();
         aria-label="Slides Carousel"
         aria-live="polite"
       >
-        {slides.map((slide: SlideItem) => (
+        {slides.map((slide) => (
           <li class="carousel-item">
             <a href={slide.url} class="slide-card">
               <figure>
@@ -39,10 +47,10 @@ const slides = await fetchSlides();
                     {slide.title.charAt(0)}
                   </div>
                 )}
-                <p class="slide-date">{formatRFC2822Date(slide.pubDate)}</p>
+                <p class="slide-date">{formatSlideDate(slide.pubDate)}</p>
                 {slide.tags.length > 0 && (
                   <div class="slide-tags">
-                    {slide.tags.map((tag: string) => (
+                    {slide.tags.map((tag) => (
                       <span class="slide-tag">{tag}</span>
                     ))}
                   </div>
@@ -159,7 +167,6 @@ const slides = await fetchSlides();
       background-image: var(--card-gradient);
       background-repeat: no-repeat;
       border-radius: var(--s-border-radius-lg);
-      color: var(--s-color-text-primary);
       color: transparent;
       cursor: pointer;
       display: flex;
@@ -179,11 +186,6 @@ const slides = await fetchSlides();
         flex-direction: column;
         gap: var(--s-space-gap-3xs);
         margin: 0;
-
-        & figcaption .slide-meta {
-          display: flex;
-          flex-direction: column;
-        }
 
         & h3 {
           font-size: var(--s-font-size-h3);
@@ -219,15 +221,11 @@ const slides = await fetchSlides();
     }
 
     &:nth-child(3n)::scroll-marker {
-      color: var(--s-color-text-primary);
       content: var(--image-bullet-list-2) "  ";
-      transition: scale 0.3s ease-in-out;
     }
 
     &:nth-child(3n - 1)::scroll-marker {
-      color: var(--s-color-text-primary);
       content: var(--image-bullet-list-3) "  ";
-      transition: scale 0.3s ease-in-out;
     }
 
     &::scroll-marker:target-current {

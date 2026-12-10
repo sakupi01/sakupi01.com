@@ -6,7 +6,6 @@ export interface SlideItem {
   url: string;
   pubDate: string;
   description?: string;
-  author?: string;
   thumbnail?: string;
   tags: string[];
 }
@@ -19,21 +18,6 @@ function getElementText(element: Element | null): string {
   return element.textContent || "";
 }
 
-function getChildElementsByTagName(node: Node, tagName: string): Element[] {
-  const result: Element[] = [];
-
-  if (node?.childNodes) {
-    for (let i = 0; i < node.childNodes.length; i++) {
-      const child = node.childNodes[i] as Element;
-      if (child.nodeName === tagName) {
-        result.push(child);
-      }
-    }
-  }
-
-  return result;
-}
-
 function parseSlideItem(item: Element): SlideItem {
   const title = getElementText(item.getElementsByTagName("title")[0]);
   const link = getElementText(item.getElementsByTagName("link")[0]);
@@ -42,15 +26,10 @@ function parseSlideItem(item: Element): SlideItem {
     item.getElementsByTagName("description")[0]
   );
 
-  const dcCreatorElements = getChildElementsByTagName(item, "dc:creator");
-  const author =
-    dcCreatorElements.length > 0 ? getElementText(dcCreatorElements[0]) : "";
-
-  const mediaContentElements = getChildElementsByTagName(item, "media:content");
-  const thumbnail =
-    mediaContentElements.length > 0
-      ? mediaContentElements[0].getAttribute("url") || ""
-      : "";
+  const mediaContent = Array.from(item.children).find(
+    (child) => child.nodeName === "media:content"
+  );
+  const thumbnail = mediaContent?.getAttribute("url") || "";
 
   const categoryElements = item.getElementsByTagName("category");
   const tags: string[] = [];
@@ -67,7 +46,6 @@ function parseSlideItem(item: Element): SlideItem {
     url: link,
     pubDate,
     description,
-    author,
     thumbnail,
     tags,
   };
@@ -94,14 +72,4 @@ export async function fetchSlides(): Promise<SlideItem[]> {
     console.error("Error fetching RSS feed:", error);
     return [];
   }
-}
-
-export function formatRFC2822Date(dateStr: string): string {
-  const date = new Date(dateStr);
-
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
 }

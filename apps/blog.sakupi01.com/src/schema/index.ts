@@ -40,5 +40,3 @@ export const ZennArticleObjSchema = z.object({
   articles: z.array(ZennArticleSchema),
   next_page: z.null(),
 });
-
-export type ZennArticleType = z.infer<typeof ZennArticleSchema>;

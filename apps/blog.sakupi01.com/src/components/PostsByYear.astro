@@ -1,24 +1,18 @@
 ---
 import BlogPostCard from "./BlogPostCard.astro";
-
-interface Post {
-  url: string;
-  title: string;
-  date: string;
-  excerpt?: string;
-}
+import type { PostRow } from "../utils/contents";
 
 interface Props {
   /** Newest first; consecutive posts of one year form a group. */
-  posts: Post[];
+  posts: PostRow[];
 }
 
 const { posts } = Astro.props;
 
-const groups: { year: number; posts: Post[] }[] = [];
+const groups: { year: number; posts: PostRow[] }[] = [];
 for (const post of posts) {
-  // Date-only strings parse as UTC midnight.
-  const year = new Date(post.date).getUTCFullYear();
+  // Dates are UTC midnight of the posting day.
+  const year = post.date.getUTCFullYear();
   const last = groups.at(-1);
   if (last?.year === year) {
     last.posts.push(post);
