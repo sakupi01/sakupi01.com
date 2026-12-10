@@ -287,15 +287,13 @@ article {
 
   h2 {
     &::before {
-      /* stylelint-disable-next-line custom/token-scope */
-      color: var(--p-color-red-500);
+      color: var(--s-color-accent);
     }
   }
 
   h3 {
     &::before {
-      /* stylelint-disable-next-line custom/token-scope */
-      color: var(--p-color-lavender-500);
+      color: var(--s-color-accent-muted);
     }
   }
 
@@ -422,6 +420,7 @@ article {
         calc(100% - var(--offset)) 100%,
         0 100%
       );
+      color: var(--s-color-on-primary);
       column-span: all;
       font-weight: var(--s-font-weight-bold);
       margin: 0;
@@ -627,12 +626,10 @@ https://edwardtufte.github.io/tufte-css/#sidenotes
 
 article > .footnotes .data-footnote-backref {
   border-block-end: none;
-  /* stylelint-disable-next-line custom/token-scope */
-  color: var(--p-color-red-500);
+  color: var(--s-color-accent-muted);
 
   &::before {
-    /* stylelint-disable-next-line custom/token-scope */
-    background-color: var(--p-color-red-500);
+    background-color: var(--s-color-accent-muted);
     block-size: var(--s-icon-size-inline-md);
     content: "";
     display: inline-block;
@@ -692,8 +689,7 @@ article > .footnotes .data-footnote-backref {
 
         @media (hover: hover) {
           &:hover {
-            /* stylelint-disable-next-line custom/token-scope */
-            border-color: var(--p-color-red-500);
+            border-color: var(--s-color-accent-muted);
           }
         }
       }

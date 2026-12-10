@@ -1,0 +1,23 @@
+<!-- Applies the saved or preferred theme before first paint. -->
+<script is:inline>
+  const getInitialTheme = () => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      return savedTheme;
+    }
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  };
+
+  const applyTheme = () => {
+    document.documentElement.classList.toggle(
+      "dark",
+      getInitialTheme() === "dark"
+    );
+  };
+  applyTheme();
+  // The client router replaces the root element's attributes with the next
+  // page's, which carry no theme; this runs before that page is shown.
+  document.addEventListener("astro:after-swap", applyTheme);
+</script>

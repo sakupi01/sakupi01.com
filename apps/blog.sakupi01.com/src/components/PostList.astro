@@ -1,0 +1,94 @@
+---
+interface Props {
+  heading: string;
+  /** Which entry of the category list is the current page. */
+  current?: "all" | "dev" | "life" | "tags";
+}
+
+const { heading, current } = Astro.props;
+
+const categories = [
+  { id: "all", label: "All", href: "/" },
+  { id: "dev", label: "Dev", href: "/dev/" },
+  { id: "life", label: "Life", href: "/life/" },
+  { id: "tags", label: "Tags", href: "/tags/" },
+] as const;
+---
+
+<div class="post-list">
+  <h1>{heading}</h1>
+  <nav aria-label="Categories">
+    <ul>
+      {
+        categories.map(({ id, label, href }) => (
+          <li>
+            <a
+              href={href}
+              class:list={["link-rule", { "link-rule--drawn": id === current }]}
+              aria-current={id === current ? "page" : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <section aria-label="Blog posts list">
+    <slot />
+  </section>
+</div>
+
+<script>
+  // Switching category keeps the scroll position, so the header and the
+  // category row stay where they are; any other navigation starts at the
+  // top as usual.
+  let keptScroll: number | null = null;
+
+  document.addEventListener("astro:before-preparation", (event) => {
+    const source = (event as Event & { sourceElement?: Element }).sourceElement;
+    keptScroll = source?.closest(".post-list nav") ? window.scrollY : null;
+  });
+  // The router has scrolled to the top by now; the page is not shown yet.
+  document.addEventListener("astro:after-swap", () => {
+    if (keptScroll === null) return;
+    window.scrollTo({ top: keptScroll, behavior: "instant" });
+    keptScroll = null;
+  });
+</script>
+
+<style>
+  .post-list {
+    h1 {
+      font-size: var(--s-font-size-2xl);
+      margin-block: var(--s-space-gap-sm) var(--s-space-gap-xs);
+    }
+
+    /* One row under the heading, so the list keeps the full width. */
+    nav {
+      font-size: var(--s-font-size-xs);
+      margin-block-end: var(--s-space-gap-lg);
+    }
+
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-space-gap-3xs) var(--s-space-gap-sm);
+      margin: 0;
+      padding: 0;
+    }
+
+    nav li {
+      display: block;
+      margin-inline: 0;
+    }
+
+    nav a {
+      color: var(--s-color-text-secondary);
+
+      &[aria-current="page"] {
+        color: var(--s-color-text-primary);
+      }
+    }
+  }
+</style>

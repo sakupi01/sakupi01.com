@@ -1,6 +1,10 @@
 name: Release Storybook to GitHubPages
 
-on: [push]
+# The published directory holds the stylesheets that studio.sakupi01.com
+# loads in production, so only main may replace it.
+on:
+  push:
+    branches: [main]
 
 jobs:
   release:

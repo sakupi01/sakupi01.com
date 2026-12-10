@@ -1,0 +1,10 @@
+<script>
+  import { setupThemeToggle } from "@sakupi01/layout";
+  setupThemeToggle();
+  // After the swap rather than on `astro:page-load`, which comes after the
+  // new page has rendered: a replaced button would show the other theme's
+  // icon and then morph.
+  document.addEventListener("astro:after-swap", setupThemeToggle);
+
+  console.log("O HAI THERE !🌸 - @blog.sakupi01.com");
+</script>

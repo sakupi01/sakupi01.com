@@ -1,18 +1,31 @@
 ---
-import Logo from "./Logo.astro";
 import SoundIcon from "./SoundIcon.astro";
 import ThemeIcon from "./ThemeIcon.astro";
 
 interface Props {
-  logoHref?: string;
+  /** `home` renders the `identity` slot (site name and tagline) at the
+   *  inline start; `page` renders the site name as a link to `homeHref`. */
+  variant?: "home" | "page";
+  homeHref?: string;
 }
 
-const { logoHref = "/" } = Astro.props;
+const { variant = "page", homeHref = "/" } = Astro.props;
 ---
 
-<header>
+<header
+  class:list={["site-header", `site-header--${variant}`]}
+  transition:persist={`site-header-${variant}`}
+>
   <div class="left">
-    <Logo href={logoHref} />
+    {
+      variant === "home" ? (
+        <slot name="identity" />
+      ) : (
+        <a href={homeHref} class="home-link">
+          @sakupi01
+        </a>
+      )
+    }
   </div>
   <div class="right">
     <slot name="navigation" />
@@ -21,11 +34,42 @@ const { logoHref = "/" } = Astro.props;
   </div>
 </header>
 
+<script>
+  // The header carries over to the next page only when that page would
+  // render the same links with the same current item; otherwise the new
+  // page's header replaces it. The attribute comes off the outgoing side,
+  // which is discarded, so that the new header can carry over in turn.
+  const PERSIST = "data-astro-transition-persist";
+  const signature = (header: Element): string =>
+    Array.from(header.querySelectorAll("a"))
+      .map(
+        (link) =>
+          `${link.getAttribute("href")} ${link.getAttribute("aria-current")}`
+      )
+      .join("|");
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const incoming = (
+      event as Event & { newDocument: Document }
+    ).newDocument.querySelector(".site-header");
+    const current = document.querySelector(".site-header");
+    if (incoming && current && signature(incoming) !== signature(current)) {
+      // The header itself, or the canvas that holds it.
+      current.closest(`[${PERSIST}]`)?.removeAttribute(PERSIST);
+    }
+  });
+</script>
+
 <style>
-  header {
+  .site-header {
     --anchor-name: --header-anchor;
 
+    align-items: start;
     container: header / inline-size;
+    display: grid;
+    gap: var(--s-space-gap-md);
+    grid-template-columns: auto 1fr;
+    margin-block: var(--s-space-gap-md) var(--s-space-gap-lg);
     view-transition-name: site-header;
 
     .left {
@@ -36,8 +80,55 @@ const { logoHref = "/" } = Astro.props;
       align-items: center;
       display: grid;
       gap: var(--s-space-gap-xs);
-      grid-column: 3;
+      grid-column: 2;
       grid-template-columns: 1fr repeat(2, auto);
+    }
+
+    .home-link {
+      font-family: var(--s-font-family-display);
+      font-size: var(--s-font-size-3xl);
+
+      /* The display face defaults to old-style figures. */
+      font-variant-numeric: lining-nums;
+      font-weight: var(--s-font-weight-heading);
+      letter-spacing: -0.02em;
+
+      /* Tall enough for descenders: the header canvas draws nothing outside
+         the header's own box. */
+      line-height: var(--s-line-height-tight);
+      transition: color var(--s-duration-fast) linear;
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--s-color-link-hover);
+        }
+      }
+    }
+  }
+
+  .site-header--home .right {
+    padding-block-start: var(--s-space-layout-xs);
+  }
+
+  /* Created by setupPetalHover where HTML-in-Canvas is supported. The
+     canvas spans the header's margins and the page's inline padding so
+     petals have room around the header; the header keeps its own box.
+     A header inside the canvas paints nothing of its own, so the canvas
+     carries the view transition name. The script takes the header out of
+     the canvas before page transitions, so this only matters for other
+     transitions. */
+  :global(.site-header-canvas) {
+    --header-bleed: var(--s-space-layout-sm);
+
+    display: block;
+    inline-size: calc(100% + 2 * var(--header-bleed));
+    margin-inline: calc(-1 * var(--header-bleed));
+    view-transition-name: site-header;
+
+    > .site-header {
+      inline-size: calc(100% - 2 * var(--header-bleed));
+      margin-inline: var(--header-bleed);
+      view-transition-name: none;
     }
   }
 </style>

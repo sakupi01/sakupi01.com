@@ -1,9 +1,7 @@
 ---
-import { randomUUID } from "node:crypto";
 import { origins } from "../data/profile";
 import HamburgerIcon from "./HamburgerIcon.astro";
 
-const popoverId = `blogs-popover-${randomUUID()}`;
 const homeHref = import.meta.env.PUBLIC_HOME ?? "/";
 const blogBaseFromEnv = import.meta.env.PUBLIC_BLOG ?? "";
 // The links below append a path, so the base has to end with a slash whether
@@ -70,70 +68,53 @@ const isBlogsNav =
       href={homeHref}
       class:list={[
         "nav-item",
+        "link-rule",
         "touch-target",
         "soundable",
-        { "nav-item--here": isHome },
+        { "nav-item--here": isHome, "link-rule--drawn": isHome },
       ]}
       aria-current={isHome ? "page" : undefined}
     >
-      home
+      Home
     </a>
-    <button
-      popovertarget={popoverId}
+    <a
+      href={blogBase || "/"}
       class:list={[
-        "popovertarget",
+        "nav-item",
+        "link-rule",
         "touch-target",
         "soundable",
-        { "nav-item--here": isBlogsNav },
+        { "nav-item--here": isBlogsNav, "link-rule--drawn": isBlogsNav },
       ]}
       aria-current={isBlogsNav ? "page" : undefined}
-      type="button"
     >
-      blogs
-    </button>
-    <ul id={popoverId} popover>
-      <li>
-        <a href={`${blogBase}dev/`} class="soundable">{"dev"}</a>
-      </li>
-      <li>
-        <a href={`${blogBase}life/`} class="soundable">{"life"}</a>
-      </li>
-      <li>
-        <a href={`${blogBase}tags/`} class="soundable">{"tags"}</a>
-      </li>
-      <li>
-        <a href={blogBase || "/"} class="soundable">{"all"}</a>
-      </li>
-    </ul>
-    <a href={slidesHref} target="_blank" class="nav-item touch-target soundable"
-      >{"talks"}</a
+      Blogs
+    </a>
+    <a
+      href={slidesHref}
+      target="_blank"
+      class="nav-item link-rule touch-target soundable">{"Talks"}</a
     >
-    <a href={studioHref} target="_blank" class="nav-item touch-target soundable"
-      >{"studio"}</a
+    <a
+      href={studioHref}
+      target="_blank"
+      class="nav-item link-rule touch-target soundable">{"Studio"}</a
     >
     <a
       href={`${blogBase}feed.xml`}
       target="_blank"
-      class="nav-item touch-target soundable">{"rss"}</a
+      class="nav-item link-rule touch-target soundable">{"RSS"}</a
     >
   </nav>
-  <a href="#footer" hidden><HamburgerIcon /></a>
+  <a href="#footer" aria-label="Menu" hidden><HamburgerIcon /></a>
 </div>
 
 <style>
   div {
-    font-family: var(--s-font-family-mono);
-    font-style: italic;
+    color: var(--s-color-text-secondary);
+    font-size: var(--s-font-size-base);
 
     nav {
-      @supports (position-area: bottom center) {
-        [popover] {
-          position-anchor: var(--anchor-name, --nav-anchor);
-          position-area: bottom center;
-          position-try: normal flip-block;
-        }
-      }
-
       display: grid;
       gap: var(--s-space-gap-xs);
       grid-template-columns: repeat(
@@ -144,104 +125,6 @@ const isBlogsNav =
 
       > * {
         white-space: nowrap;
-      }
-
-      .nav-item--here {
-        --nav-bracket-open: "<";
-        --nav-bracket-close: " />";
-      }
-
-      .nav-item.nav-item--here::before,
-      .popovertarget.nav-item--here::before {
-        color: var(--s-color-primary);
-        content: var(--nav-bracket-open);
-      }
-
-      .nav-item.nav-item--here::after,
-      .popovertarget.nav-item--here::after {
-        color: var(--s-color-primary);
-        content: var(--nav-bracket-close);
-      }
-
-      @media (hover: hover) {
-        a:hover {
-          transform: translateY(-3px);
-          transition: all 0.15s linear;
-        }
-      }
-
-      .popovertarget {
-        /* anchor positioning polyfill doesn't support nesting syntax */
-        anchor-name: var(--anchor-name, --nav-anchor);
-        line-height: inherit;
-        transition: all 0.15s linear;
-
-        @media (hover: hover) {
-          &:hover:not(:has(:popover-open)) {
-            transform: translateY(-3px);
-          }
-        }
-      }
-
-      [popover] {
-        --center: anchor(var(--anchor-name, --nav-anchor) 50%);
-
-        background-color: var(--s-color-surface-base);
-        border: var(--s-border-width-thin) solid var(--s-color-border-default);
-        border-radius: var(--s-border-radius-sm);
-        box-shadow: var(--s-shadow-sm);
-        inline-size: max-content;
-        inset-block-start: anchor(var(--anchor-name, --nav-anchor) bottom);
-        inset-inline-start: var(--center);
-        opacity: 0;
-        padding: var(--s-space-layout-sm) var(--s-space-layout-xs);
-        position: absolute;
-        position-anchor: var(--anchor-name, --nav-anchor);
-
-        /* Origin-based reveal: the menu is anchored to the trigger's bottom
-           edge, so a top-center origin makes it unfold downward out of the
-           button itself rather than sliding in from a fixed global offset. */
-        transform-origin: top center;
-        transition:
-          translate 0.3s allow-discrete,
-          scale 0.3s allow-discrete,
-          opacity 0.3s,
-          display 0.3s allow-discrete;
-        scale: 0.95;
-        translate: 0 -8px;
-
-        li {
-          list-style: none;
-          padding-inline: var(--s-space-layout-lg);
-          text-align: start;
-        }
-      }
-
-      [popover]:popover-open {
-        display: grid;
-        gap: var(--s-space-layout-sm);
-        grid-auto-rows: min-content;
-        opacity: 1;
-        scale: 1;
-        translate: 0 0;
-
-        @starting-style {
-          opacity: 0;
-          scale: 0.95;
-          translate: 0 -8px;
-        }
-      }
-
-      @media (hover: hover) {
-        [popover]:popover-open a:hover::before {
-          color: var(--s-color-primary);
-          content: "<";
-        }
-
-        [popover]:popover-open a:hover::after {
-          color: var(--s-color-primary);
-          content: " />";
-        }
       }
     }
   }
@@ -268,22 +151,16 @@ const isBlogsNav =
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const soundableTabs = document.querySelectorAll(".soundable");
-    const tabClickAudio = new Audio("/sounds/tab-click.mp3");
+  // One listener on the document, so links of a header swapped in by a
+  // client-side navigation need no setup.
+  const tabClickAudio = new Audio("/sounds/tab-click.mp3");
 
-    // Check if sound is enabled before playing audio
-    const soundEnabled = localStorage.getItem("soundEnabled") !== "false";
-
-    soundableTabs.forEach((el) => {
-      el.addEventListener("click", () => {
-        // Only play sound if sound is enabled
-        if (soundEnabled) {
-          tabClickAudio
-            .play()
-            .catch((e) => console.warn("Audio playback failed:", e));
-        }
-      });
-    });
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest(".soundable")) return;
+    if (localStorage.getItem("soundEnabled") === "false") return;
+    tabClickAudio
+      .play()
+      .catch((e) => console.warn("Audio playback failed:", e));
   });
 </script>

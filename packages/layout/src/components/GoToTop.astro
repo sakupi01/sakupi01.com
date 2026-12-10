@@ -59,19 +59,25 @@ import TopIcon from "./TopIcon.astro";
 </style>
 
 <script>
-  const btn = document.getElementById("go-to-top");
-  if (!btn) throw new Error("[GoToTop] button element not found");
+  // The button is replaced on each client-side navigation, so the listeners
+  // sit on the window and the document and look it up when they run.
+  const button = (): HTMLElement | null => document.getElementById("go-to-top");
 
   // scroll-driven animation は pointer-events を制御できないため JS で補完
   function syncPointerEvents(): void {
-    btn!.style.pointerEvents =
+    const btn = button();
+    if (!btn) return;
+    btn.style.pointerEvents =
       window.scrollY >= window.innerHeight * 0.1 ? "auto" : "none";
   }
 
   window.addEventListener("scroll", syncPointerEvents, { passive: true });
+  document.addEventListener("astro:page-load", syncPointerEvents);
   syncPointerEvents();
 
-  btn.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (!event.target.closest("#go-to-top")) return;
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 </script>

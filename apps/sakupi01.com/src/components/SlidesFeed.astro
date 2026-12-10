@@ -29,6 +29,10 @@ const slides = await fetchSlides();
                     src={slide.thumbnail}
                     alt={slide.title}
                     class="slide-thumbnail frame"
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div class="slide-thumbnail-placeholder frame">
@@ -231,77 +235,30 @@ const slides = await fetchSlides();
       scale: 1.5;
     }
 
-    /* --- gradient colors per card --- */
-    &:nth-child(6n + 1) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
-      --card-gradient: linear-gradient(
-        var(--p-color-orange-400) var(--gradPoint),
-        var(--p-color-red-500) calc(var(--gradPoint) + 20%)
-      );
-
-      animation:
-        hue-drift-orange-red 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
+    /* --- gradient colors per card: gold and bronze, in three pairings --- */
+    > .slide-card {
+      animation: grad-slide 2s infinite alternate ease-in-out;
     }
 
-    &:nth-child(6n + 2) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
+    &:nth-child(3n + 1) > .slide-card {
       --card-gradient: linear-gradient(
-        var(--p-color-turquoise-400) var(--gradPoint),
-        var(--p-color-green-500) calc(var(--gradPoint) + 20%)
+        var(--s-color-link-hover) var(--gradPoint),
+        var(--s-color-accent-muted) calc(var(--gradPoint) + 20%)
       );
-
-      animation:
-        hue-drift-turquoise-green 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
     }
 
-    &:nth-child(6n + 3) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
+    &:nth-child(3n + 2) > .slide-card {
       --card-gradient: linear-gradient(
-        var(--p-color-lavender-400) var(--gradPoint),
-        var(--p-color-azure-500) calc(var(--gradPoint) + 20%)
+        var(--s-color-accent-muted) var(--gradPoint),
+        var(--s-color-text-secondary) calc(var(--gradPoint) + 20%)
       );
-
-      animation:
-        hue-drift-lavender-azure 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
     }
 
-    &:nth-child(6n + 4) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
+    &:nth-child(3n) > .slide-card {
       --card-gradient: linear-gradient(
-        var(--p-color-mustard-400) var(--gradPoint),
-        var(--p-color-orange-600) calc(var(--gradPoint) + 20%)
+        var(--s-color-text-secondary) var(--gradPoint),
+        var(--s-color-link-hover) calc(var(--gradPoint) + 20%)
       );
-
-      animation:
-        hue-drift-mustard 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
-    }
-
-    &:nth-child(6n + 5) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
-      --card-gradient: linear-gradient(
-        var(--p-color-fuchsia-400) var(--gradPoint),
-        var(--p-color-flamingo-500) calc(var(--gradPoint) + 20%)
-      );
-
-      animation:
-        hue-drift-fuchsia-flamingo 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
-    }
-
-    &:nth-child(6n) > .slide-card {
-      /* stylelint-disable-next-line custom/token-scope */
-      --card-gradient: linear-gradient(
-        var(--p-color-pelorus-400) var(--gradPoint),
-        var(--p-color-turquoise-600) calc(var(--gradPoint) + 20%)
-      );
-
-      animation:
-        hue-drift-pelorus 2s infinite alternate ease-in-out,
-        grad-slide 2s infinite alternate ease-in-out;
     }
   }
 
@@ -344,78 +301,6 @@ const slides = await fetchSlides();
     }
   }
 
-  @keyframes hue-drift-orange-red {
-    from {
-      --p-color-orange-hue: 50;
-      --p-color-red-hue: 20;
-    }
-
-    to {
-      --p-color-orange-hue: 65;
-      --p-color-red-hue: 5;
-    }
-  }
-
-  @keyframes hue-drift-turquoise-green {
-    from {
-      --p-color-turquoise-hue: 180;
-      --p-color-green-hue: 130;
-    }
-
-    to {
-      --p-color-turquoise-hue: 195;
-      --p-color-green-hue: 150;
-    }
-  }
-
-  @keyframes hue-drift-lavender-azure {
-    from {
-      --p-color-lavender-hue: 290;
-      --p-color-azure-hue: 250;
-    }
-
-    to {
-      --p-color-lavender-hue: 270;
-      --p-color-azure-hue: 235;
-    }
-  }
-
-  @keyframes hue-drift-mustard {
-    from {
-      --p-color-mustard-hue: 90;
-      --p-color-orange-hue: 50;
-    }
-
-    to {
-      --p-color-mustard-hue: 75;
-      --p-color-orange-hue: 40;
-    }
-  }
-
-  @keyframes hue-drift-fuchsia-flamingo {
-    from {
-      --p-color-fuchsia-hue: 320;
-      --p-color-flamingo-hue: 360;
-    }
-
-    to {
-      --p-color-fuchsia-hue: 305;
-      --p-color-flamingo-hue: 345;
-    }
-  }
-
-  @keyframes hue-drift-pelorus {
-    from {
-      --p-color-pelorus-hue: 210;
-      --p-color-turquoise-hue: 180;
-    }
-
-    to {
-      --p-color-pelorus-hue: 225;
-      --p-color-turquoise-hue: 195;
-    }
-  }
-
   /* -----------------------------------------------------------------------
      Misc
      ----------------------------------------------------------------------- */
@@ -427,6 +312,9 @@ const slides = await fetchSlides();
 
   .slide-thumbnail {
     border-radius: var(--s-border-radius-md);
+
+    /* Thumbnails mix 1200x630 and 960x540; crop instead of stretching to 16:9. */
+    object-fit: cover;
   }
 
   .slide-thumbnail-placeholder {

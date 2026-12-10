@@ -1,51 +1,64 @@
 ---
 import {
   convertToValidTimeDateString,
-  formatRFC2822Date,
+  formatShortDate,
 } from "../utils/formatRFC2822Date";
 
-const { url, title, date, excerpt, target } = Astro.props;
+// `showYear` is false where the rows are grouped under a year heading.
+const { url, title, date, excerpt, showYear = true } = Astro.props;
 ---
 
 <li class="blog-post-card">
-  <a
-    href={url}
-    class="title-container"
-    target={target}
-    rel={target === "_parent" ? "noopener" : undefined}
+  <h3>
+    <a href={url} class="link-rule">
+      {title}
+    </a>
+  </h3>
+  <time class="published" datetime={convertToValidTimeDateString(date)}
+    >{formatShortDate(date, showYear)}</time
   >
-    <p class="published">
-      Published on <time datetime={convertToValidTimeDateString(date)}
-        >{formatRFC2822Date(date)}</time
-      >
-    </p>
-    <h2>{title}</h2>
-  </a>
-  <p class="excerpt">{excerpt}</p>
-  <div>
-    <a href={url}>Read more...</a>
-  </div>
+  {excerpt && <p class="excerpt">{excerpt}</p>}
 </li>
 
 <style>
+  /* Title at the inline start, date at the inline end, excerpt beneath the
+     title. */
   .blog-post-card {
+    align-items: baseline;
+    column-gap: var(--s-space-gap-sm);
     display: grid;
-    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     list-style-type: "";
+    row-gap: var(--s-space-gap-3xs);
 
-    .title-container {
-      border-block-end: none;
-      color: var(--s-color-text-primary);
-      outline: none;
+    h3 {
+      font-size: var(--s-font-size-lg);
+      margin: 0;
 
-      .published {
-        margin: 0;
+      /* The site adds " #" after linked headings on hover; not for list rows. */
+      @media (hover: hover) {
+        &:hover::after {
+          content: none;
+        }
       }
     }
 
+    .published {
+      color: var(--s-color-text-secondary);
+      font-size: var(--s-font-size-xs);
+      white-space: nowrap;
+    }
+
     .excerpt {
-      margin-block: 0;
-      text-wrap: pretty;
+      -webkit-box-orient: vertical;
+      color: var(--s-color-text-secondary);
+      display: -webkit-box;
+      font-size: var(--s-font-size-xs);
+      grid-column: 1;
+      -webkit-line-clamp: 3;
+      margin: 0;
+      max-inline-size: none;
+      overflow: hidden;
     }
   }
 </style>

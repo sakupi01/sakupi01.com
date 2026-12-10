@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   margin-inline: auto;
   max-inline-size: var(--base-site-max-width);
@@ -32,6 +33,24 @@
   main {
     overflow-inline: clip;
   }
+}
+
+/* Banner, header, main, footer */
+.page:has(> .page__banner) {
+  grid-template-rows: auto auto 1fr auto;
+}
+
+/* Full-bleed row: break out of the page column and its inline padding.
+   `svi` spans a classic scrollbar too, so the root clips the overhang. */
+.page__banner {
+  inline-size: 100svi;
+  justify-self: center;
+}
+
+html:has(.page__banner) {
+  /* `overflow-inline` is not supported in Chromium or WebKit. */
+  /* stylelint-disable-next-line logical-css/require-logical-properties */
+  overflow-x: clip;
 }
 
 .page__sidebar {

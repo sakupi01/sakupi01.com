@@ -1,0 +1,26 @@
+<canvas
+  class="petal-hover"
+  data-petal-hover
+  aria-hidden="true"
+  transition:persist="petal-hover"></canvas>
+
+<style>
+  .petal-hover {
+    block-size: 100%;
+    image-rendering: pixelated;
+    inline-size: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: fixed;
+    z-index: var(--s-z-index-tooltip);
+
+    @media print {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { setupPetalHover } from "@sakupi01/layout";
+  setupPetalHover();
+</script>

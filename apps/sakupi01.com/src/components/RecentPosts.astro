@@ -1,0 +1,62 @@
+---
+import { fetchRecentPosts, formatPostDate } from "../data/posts";
+
+const posts = await fetchRecentPosts();
+---
+
+{
+  posts.length === 0 ? (
+    <p class="recent-posts-empty">Post Not Found...</p>
+  ) : (
+    <ul class="recent-posts">
+      {posts.map((post) => (
+        <li class="recent-post">
+          <h3>
+            <a href={post.url} class="link-rule">
+              {post.title}
+            </a>
+          </h3>
+          <time datetime={post.date.split("T")[0]}>
+            {formatPostDate(post.date)}
+          </time>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .recent-posts {
+    display: grid;
+    gap: var(--s-space-gap-xs);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Title at the inline start, date at the inline end. */
+  .recent-post {
+    align-items: baseline;
+    column-gap: var(--s-space-gap-sm);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin-inline: 0;
+
+    h3 {
+      font-size: var(--s-font-size-lg);
+      margin: 0;
+
+      /* The site adds " #" after linked headings on hover; not for list rows. */
+      @media (hover: hover) {
+        &:hover::after {
+          content: none;
+        }
+      }
+    }
+
+    time {
+      color: var(--s-color-text-secondary);
+      font-size: var(--s-font-size-xs);
+      white-space: nowrap;
+    }
+  }
+</style>

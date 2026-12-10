@@ -1,5 +1,7 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import type { SiteConfig } from "../types/site";
+import ThemeInitScript from "./ThemeInitScript.astro";
 
 export interface Props {
   site: SiteConfig;
@@ -44,6 +46,10 @@ const speculationRules = {
 <meta charset="UTF-8" />
 <meta name="supported-color-schemes" content="light dark" />
 <meta name="viewport" content="width=device-width" />
+<!-- Same-origin navigations swap the page in place, so the header, its
+     canvas and the petals carry over. Scripts therefore run once per visit,
+     not once per page: they set up again on `astro:page-load`. -->
+<ClientRouter />
 <meta name="description" content={description} />
 <meta name="author" content={site.author} />
 <meta name="keywords" content={site.keywords} />
@@ -69,13 +75,32 @@ const speculationRules = {
 <meta name="twitter:image" content={ogImage} />
 <meta name="twitter:image:alt" content={site.title} />
 
-<!-- Fonts -->
-<meta name="text-scale" content="scale" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- The site stylesheets @import this; preload it so it is not fetched only after them. -->
 <link
-  href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap"
-  rel="stylesheet"
+  rel="preload"
+  href="https://sakupi01.github.io/sakupi01.com/css/layer.css"
+  as="style"
+/>
+
+<!-- Fonts: EB Garamond (body) and Cormorant Garamond (headings) are
+     self-hosted via font-faces.css in the site stylesheet. Preload the upright
+     Latin subsets so they are fetched with the HTML rather than after the
+     stylesheet, which keeps them from swapping in late and shifting the
+     layout. -->
+<meta name="text-scale" content="scale" />
+<link
+  rel="preload"
+  href="/fonts/EBGaramond/EBGaramond-latin.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+<link
+  rel="preload"
+  href="/fonts/CormorantGaramond/CormorantGaramond-latin.woff2"
+  as="font"
+  type="font/woff2"
+  crossorigin
 />
 
 <!-- External Scripts Slot -->
@@ -89,20 +114,7 @@ const speculationRules = {
 />
 
 <!-- Theme Script -->
-<script is:inline>
-  const getInitialTheme = () => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      return savedTheme;
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  };
-
-  const theme = getInitialTheme();
-  document.documentElement.classList.toggle("dark", theme === "dark");
-</script>
+<ThemeInitScript />
 
 <!-- Analytics -->
 <script

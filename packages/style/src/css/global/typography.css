@@ -39,6 +39,7 @@ body {
   -webkit-font-smoothing: antialiased;
   font-style: normal;
   font-synthesis: none; /* Prevent browser from synthesizing bold/italic styles. */
+  font-weight: var(--s-font-weight-normal);
   line-height: var(--s-line-height-base);
   text-autospace: normal;
 }
@@ -80,8 +81,10 @@ body {
      ------------------------------------------------------------------------- */
 
 :where(h1, h2, h3, h4, h5, h6) {
-  font-family: var(--s-font-family-serif);
+  font-family: var(--s-font-family-display);
   font-feature-settings: "palt", "lnum", "liga";
+  font-weight: var(--s-font-weight-heading);
+  letter-spacing: -0.02em;
   text-wrap: pretty;
 }
 
@@ -166,7 +169,7 @@ body {
 }
 
 :is(caption, th, td) {
-  font-weight: normal;
+  font-weight: var(--s-font-weight-normal);
   text-align: start;
 }
 

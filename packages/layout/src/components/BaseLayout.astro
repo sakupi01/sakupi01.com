@@ -1,6 +1,7 @@
 ---
 import type { SiteConfig } from "../types/site";
 import MinimalDocument from "./MinimalDocument.astro";
+import ThemeToggleScript from "./ThemeToggleScript.astro";
 
 export interface Props {
   site: SiteConfig;
@@ -34,12 +35,7 @@ const {
     </script>
 
     <!-- Other Site Scripts -->
-    <script>
-      import { setupThemeToggle } from "@sakupi01/layout";
-      setupThemeToggle();
-
-      console.log("O HAI THERE !🌸 - @blog.sakupi01.com");
-    </script>
+    <ThemeToggleScript />
     <slot name="head-extra" />
   </Fragment>
   <slot />

@@ -1,5 +1,5 @@
 ---
-import Title from "@sakupi01/layout/components/Title.astro";
+import PostList from "../../components/PostList.astro";
 import Layout from "../../layouts/Layout.astro";
 import { allPosts } from "../../utils/contents";
 
@@ -12,16 +12,17 @@ const tags = getTags();
 ---
 
 <Layout pageTitle="Tags Archive" description="Tags Archive" url="/tags/">
-  <Title title="Tags Archive ..." />
-  <ul class="tags">
-    {
-      tags.map((tag: string) => (
-        <li class="tag">
-          <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
-        </li>
-      ))
-    }
-  </ul>
+  <PostList heading="Tags" current="tags">
+    <ul class="tags">
+      {
+        tags.map((tag: string) => (
+          <li class="tag">
+            <a href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </PostList>
 </Layout>
 
 <style>

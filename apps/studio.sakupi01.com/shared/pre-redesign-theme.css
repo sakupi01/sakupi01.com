@@ -1,0 +1,131 @@
+/*
+  The shared stylesheet this site loads from sakupi01.github.io took on the
+  parchment / Garamond look of sakupi01.com. Its new fonts are served from each
+  app's own /fonts/ and are not reachable from here, so studio keeps the
+  previous palette and font stacks by restating the tokens it relies on, and
+  the previous header, heading and link rules by restating those below.
+  Load this file after the shared stylesheets.
+*/
+
+/* stylelint-disable custom/token-scope -- this file maps semantic tokens to
+   primitives, as tokens/semantic.css does */
+html {
+  --p-font-serif:
+    alegreya, "Fallback for Alegreya", georgia, cambria, "Times New Roman",
+    times, serif;
+  --s-font-family-base: var(--p-font-sans);
+  --s-font-family-serif: var(--p-font-serif);
+  --s-font-family-display: var(--p-font-serif);
+  --s-font-weight-normal: var(--p-text-weight-regular);
+  --s-font-weight-heading: var(--p-text-weight-bold);
+  --s-color-surface-base: light-dark(
+    var(--p-color-neutral-100),
+    var(--p-color-neutral-900)
+  );
+  --s-color-surface-raised: light-dark(
+    var(--p-color-neutral-200),
+    var(--p-color-neutral-700)
+  );
+  --s-color-surface-overlay: light-dark(
+    var(--p-color-neutral-200),
+    var(--p-color-neutral-900)
+  );
+  --s-color-surface-interactive: light-dark(
+    var(--p-color-neutral-300),
+    var(--p-color-neutral-700)
+  );
+  --s-color-surface-interactive-hover: light-dark(
+    var(--p-color-neutral-400),
+    var(--p-color-neutral-600)
+  );
+  --s-color-text-primary: light-dark(
+    var(--p-color-neutral-800),
+    var(--p-color-neutral-100)
+  );
+  --s-color-text-secondary: light-dark(
+    var(--p-color-neutral-600),
+    var(--p-color-neutral-300)
+  );
+  --s-color-text-tertiary: light-dark(
+    var(--p-color-neutral-500),
+    var(--p-color-neutral-400)
+  );
+  --s-color-text-inverse: light-dark(
+    var(--p-color-neutral-200),
+    var(--p-color-neutral-800)
+  );
+  --s-color-primary: var(--p-color-flamingo-500);
+  --s-color-primary-hover: var(--p-color-flamingo-600);
+  --s-color-primary-active: var(--p-color-flamingo-700);
+  --s-color-primary-subtle: light-dark(
+    var(--p-color-flamingo-200),
+    var(--p-color-flamingo-800)
+  );
+  --s-color-on-primary: var(--s-color-text-primary);
+  --s-color-link: light-dark(
+    var(--p-color-flamingo-600),
+    var(--p-color-flamingo-300)
+  );
+  --s-color-link-hover: light-dark(
+    var(--p-color-flamingo-700),
+    var(--p-color-flamingo-200)
+  );
+  --s-color-link-visited: light-dark(
+    var(--p-color-lavender-600),
+    var(--p-color-lavender-300)
+  );
+  --s-color-accent: var(--p-color-flamingo-500);
+  --s-color-accent-muted: var(--p-color-lavender-500);
+  --s-color-focus: var(--p-color-flamingo-500);
+  --s-color-border-subtle: light-dark(
+    var(--p-color-neutral-300),
+    var(--p-color-neutral-700)
+  );
+  --s-color-border-default: light-dark(
+    var(--p-color-neutral-400),
+    var(--p-color-neutral-600)
+  );
+  --s-color-border-strong: light-dark(
+    var(--p-color-neutral-600),
+    var(--p-color-neutral-500)
+  );
+}
+/* stylelint-enable custom/token-scope */
+
+/* The shared stylesheet no longer styles a bare <header>. */
+header {
+  display: grid;
+  grid-template-columns: auto var(--s-space-gap-xl) 1fr;
+  grid-template-rows: 1fr;
+  margin-block: var(--s-space-gutter-sm);
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: normal;
+}
+
+/* Nested in body, as in the shared stylesheet, to match its specificity. */
+body {
+  /* The marker's previous color has no semantic token. */
+  article h2::before {
+    /* stylelint-disable-next-line custom/token-scope */
+    color: var(--p-color-red-500);
+  }
+
+  a:not(:where(h1, h2, h3, h4, h5, h6, .logo, nav, .carousel) a) {
+    background-image: none;
+    background-repeat: no-repeat;
+    border-block-end: var(--s-border-width-thin) solid
+      color-mix(in oklab, currentColor, white 50%);
+    padding: 0.02em 0.1rem;
+    text-decoration-line: none;
+    transition: all var(--s-duration-fast) linear;
+
+    @media (hover: hover) {
+      &:hover {
+        border-block-end: var(--s-border-width-thin) solid var(--s-color-link);
+        color: inherit;
+      }
+    }
+  }
+}

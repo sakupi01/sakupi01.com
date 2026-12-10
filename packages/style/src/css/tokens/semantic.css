@@ -17,32 +17,32 @@ in components and layouts instead of primitives directly.
 
   /* Base background of the page */
   --s-color-surface-base: light-dark(
-    var(--p-color-neutral-100),
-    var(--p-color-neutral-900)
+    var(--p-color-parchment-100),
+    var(--p-color-ink-900)
   );
 
   /* Elevated surface for cards, panels, etc. */
   --s-color-surface-raised: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Overlay surface for modals, drawers, etc. */
   --s-color-surface-overlay: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-900)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Default surface for clickable elements */
   --s-color-surface-interactive: light-dark(
-    var(--p-color-neutral-300),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-400),
+    var(--p-color-ink-600)
   );
 
   /* Hovered interactive surface */
   --s-color-surface-interactive-hover: light-dark(
-    var(--p-color-neutral-400),
-    var(--p-color-neutral-600)
+    var(--p-color-parchment-500),
+    var(--p-color-ink-500)
   );
 
   /* -------------------------------------------------------------------------
@@ -51,20 +51,20 @@ in components and layouts instead of primitives directly.
 
   /* Headings and body text */
   --s-color-text-primary: light-dark(
-    var(--p-color-neutral-800),
-    var(--p-color-neutral-100)
+    var(--p-color-ink-700),
+    var(--p-color-parchment-200)
   );
 
   /* Supporting text and labels */
   --s-color-text-secondary: light-dark(
-    var(--p-color-neutral-600),
-    var(--p-color-neutral-300)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
   );
 
   /* Placeholders, hints, and tertiary information */
   --s-color-text-tertiary: light-dark(
-    var(--p-color-neutral-500),
-    var(--p-color-neutral-400)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
   );
 
   /* Disabled state */
@@ -75,39 +75,70 @@ in components and layouts instead of primitives directly.
 
   /* Text on colored/dark backgrounds */
   --s-color-text-inverse: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-800)
+    var(--p-color-parchment-100),
+    var(--p-color-ink-900)
   );
 
   /* -------------------------------------------------------------------------
       Colors: Interactive Elements
       ------------------------------------------------------------------------- */
 
-  /* CTAs and primary actions */
-  --s-color-primary: var(--p-color-flamingo-500);
-  --s-color-primary-hover: var(--p-color-flamingo-600);
-  --s-color-primary-active: var(--p-color-flamingo-700);
+  /* CTAs and primary actions. The main color is gold on parchment and
+     silver on ink. */
+  --s-color-primary: light-dark(
+    var(--p-color-gold-500),
+    var(--p-color-silver-400)
+  );
+  --s-color-primary-hover: light-dark(
+    var(--p-color-gold-600),
+    var(--p-color-silver-500)
+  );
+  --s-color-primary-active: light-dark(
+    var(--p-color-gold-700),
+    var(--p-color-silver-500)
+  );
+
+  /* The blockquote background. No darker than parchment-200 in light mode:
+     bronze and gold-700 text on it has to keep 4.5:1. */
   --s-color-primary-subtle: light-dark(
-    var(--p-color-flamingo-200),
-    var(--p-color-flamingo-800)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Links */
   --s-color-link: light-dark(
-    var(--p-color-flamingo-600),
-    var(--p-color-flamingo-300)
+    var(--p-color-ink-700),
+    var(--p-color-parchment-200)
   );
   --s-color-link-hover: light-dark(
-    var(--p-color-flamingo-700),
-    var(--p-color-flamingo-200)
+    var(--p-color-gold-700),
+    var(--p-color-silver-300)
   );
   --s-color-link-visited: light-dark(
-    var(--p-color-lavender-600),
-    var(--p-color-lavender-300)
+    var(--p-color-bronze-600),
+    var(--p-color-bronze-300)
   );
 
-  /* Focus ring — high contrast for accessibility */
-  --s-color-focus: var(--p-color-flamingo-500);
+  /* Accents: the main color for rules and ornaments (gold is too light for
+     text on parchment), bronze where the accent is text and has to reach
+     4.5:1 */
+  --s-color-accent: light-dark(
+    var(--p-color-gold-500),
+    var(--p-color-silver-400)
+  );
+  --s-color-accent-muted: light-dark(
+    var(--p-color-bronze-600),
+    var(--p-color-bronze-300)
+  );
+
+  /* Text set on --s-color-primary, which is light in both themes */
+  --s-color-on-primary: var(--p-color-ink-700);
+
+  /* Focus ring — gold on parchment is below 3:1, so light mode uses bronze */
+  --s-color-focus: light-dark(
+    var(--p-color-bronze-500),
+    var(--p-color-silver-300)
+  );
 
   /* -------------------------------------------------------------------------
       Colors: Feedback & Status
@@ -163,20 +194,27 @@ in components and layouts instead of primitives directly.
 
   /* Dividers and low-emphasis borders */
   --s-color-border-subtle: light-dark(
-    var(--p-color-neutral-300),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-500),
+    var(--p-color-ink-500)
   );
 
   /* Standard borders for inputs, cards, etc. */
   --s-color-border-default: light-dark(
-    var(--p-color-neutral-400),
-    var(--p-color-neutral-600)
+    var(--p-color-parchment-600),
+    var(--p-color-ink-400)
   );
 
   /* Strong borders and separators */
   --s-color-border-strong: light-dark(
-    var(--p-color-neutral-600),
-    var(--p-color-neutral-500)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
+  );
+
+  /* Hairlines around the footer and other quiet separators */
+  --s-color-border-accent: color-mix(
+    in oklab,
+    var(--s-color-accent-muted) 20%,
+    transparent
   );
 
   /* Focus outline */
@@ -186,7 +224,8 @@ in components and layouts instead of primitives directly.
       Typography: Font Families
       ------------------------------------------------------------------------- */
 
-  --s-font-family-base: var(--p-font-sans);
+  --s-font-family-base: var(--p-font-serif);
+  --s-font-family-display: var(--p-font-display);
   --s-font-family-serif: var(--p-font-serif);
   --s-font-family-mono: var(--p-font-mono);
 
@@ -204,6 +243,7 @@ in components and layouts instead of primitives directly.
   --s-font-size-3xl: var(--p-step-4);
   --s-font-size-4xl: var(--p-step-5);
   --s-font-size-5xl: var(--p-step-6);
+  --s-font-size-6xl: var(--p-step-7);
 
   /* Heading-specific aliases */
   --s-font-size-h1: var(--p-step-6);
@@ -217,9 +257,11 @@ in components and layouts instead of primitives directly.
      Typography: weights — reference renamed primitives
      ------------------------------------------------------------------------- */
 
-  --s-font-weight-normal: var(--p-text-weight-regular);
+  /* Body text sits a step above regular: the Garamonds are light on screen */
+  --s-font-weight-normal: var(--p-text-weight-book);
   --s-font-weight-medium: var(--p-text-weight-medium);
   --s-font-weight-semibold: var(--p-text-weight-semibold);
+  --s-font-weight-heading: var(--p-text-weight-heading);
   --s-font-weight-bold: var(--p-text-weight-bold);
 
   /* -------------------------------------------------------------------------

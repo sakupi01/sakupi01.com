@@ -115,10 +115,10 @@ test("navigation and post links are well-formed whatever the build variables loo
     assert.match(home, new RegExp(`href="${origin}/${path}"`), path);
   }
 
-  for (const path of ["index.html", "dev/index.html", "recents/index.html"]) {
+  for (const path of ["index.html", "dev/index.html"]) {
     const html = await readDist(path);
     const links = [
-      ...html.matchAll(/<a href="([^"]+)" class="title-container"/g),
+      ...html.matchAll(/<a href="([^"]+)" class="link-rule"/g),
     ].map((match) => match[1]);
     const housePosts = links.filter((link) => !link.includes("zenn.dev"));
 

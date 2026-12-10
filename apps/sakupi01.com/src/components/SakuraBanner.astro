@@ -1,0 +1,45 @@
+<div class="sakura-banner" data-petal-source aria-hidden="true">
+  <canvas class="sakura-banner__canvas"></canvas>
+</div>
+
+<style>
+  .sakura-banner {
+    background-color: var(--s-color-surface-raised);
+    block-size: clamp(18.75rem, 100svi / 2.8, 50svb);
+    overflow: clip;
+  }
+
+  .sakura-banner__canvas {
+    block-size: 100%;
+    display: block;
+    image-rendering: pixelated;
+    inline-size: 100%;
+    object-fit: cover;
+    object-position: left center;
+  }
+</style>
+
+<script>
+  import { startSakuraBanner } from "../scripts/sakura-banner";
+
+  const running = new Map<HTMLCanvasElement, () => void>();
+
+  // Runs again after each client-side navigation: stops a banner whose
+  // canvas has left the page and starts one that has arrived.
+  const start = (): void => {
+    for (const [canvas, stop] of running) {
+      if (canvas.isConnected) continue;
+      stop();
+      running.delete(canvas);
+    }
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>(
+      ".sakura-banner__canvas"
+    )) {
+      if (running.has(canvas)) continue;
+      running.set(canvas, startSakuraBanner(canvas));
+    }
+  };
+
+  start();
+  document.addEventListener("astro:page-load", start);
+</script>

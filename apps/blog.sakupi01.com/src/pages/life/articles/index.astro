@@ -1,6 +1,6 @@
 ---
-import BlogPostCard from "../../../components/BlogPostCard.astro";
-import Title from "@sakupi01/layout/components/Title.astro";
+import PostsByYear from "../../../components/PostsByYear.astro";
+import PostList from "../../../components/PostList.astro";
 import Layout from "../../../layouts/Layout.astro";
 import { allLifePosts } from "../../../utils/contents";
 import { postUrl } from "../../../utils/postUrl";
@@ -11,25 +11,14 @@ import { postUrl } from "../../../utils/postUrl";
   description="Life Blog Archive"
   url="/life/"
 >
-  <Title title="Life Blog Archive ..." />
-  <ul class="stack">
-    {
-      allLifePosts.map((post) => {
-        return (
-          <BlogPostCard
-            url={postUrl(post)}
-            title={post.data.title}
-            date={post.data.date}
-            excerpt={post.data.excerpt}
-          />
-        );
-      })
-    }
-  </ul>
+  <PostList heading="Life" current="life">
+    <PostsByYear
+      posts={allLifePosts.map((post) => ({
+        url: postUrl(post),
+        title: post.data.title,
+        date: post.data.date,
+        excerpt: post.data.excerpt,
+      }))}
+    />
+  </PostList>
 </Layout>
-
-<style>
-  .stack {
-    --stack-gutter: var(--s-space-gutter-xl);
-  }
-</style>

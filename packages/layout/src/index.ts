@@ -14,3 +14,4 @@ export {
   getInitialTheme,
   type Theme,
 } from "./functions/setupThemeToggle";
+export { setupPetalHover } from "./functions/setupPetalHover";

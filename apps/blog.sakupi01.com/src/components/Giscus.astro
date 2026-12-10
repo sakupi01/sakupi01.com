@@ -22,27 +22,45 @@ const GISCUS_CONFIG = {
 };
 ---
 
-<section class="giscus-container" aria-label="コメント">
+<section
+  class="giscus-container"
+  aria-label="コメント"
+  data-giscus={JSON.stringify(GISCUS_CONFIG)}
+>
   <h2>Comments</h2>
   <div class="giscus"></div>
 </section>
 
-<script
-  src="https://giscus.app/client.js"
-  data-repo={GISCUS_CONFIG.repo}
-  data-repo-id={GISCUS_CONFIG.repoId}
-  data-category={GISCUS_CONFIG.category}
-  data-category-id={GISCUS_CONFIG.categoryId}
-  data-mapping={GISCUS_CONFIG.mapping}
-  data-strict={GISCUS_CONFIG.strict}
-  data-reactions-enabled={GISCUS_CONFIG.reactionsEnabled}
-  data-emit-metadata={GISCUS_CONFIG.emitMetadata}
-  data-input-position={GISCUS_CONFIG.inputPosition}
-  data-theme={GISCUS_CONFIG.theme}
-  data-lang={GISCUS_CONFIG.lang}
-  data-loading={GISCUS_CONFIG.loading}
-  crossorigin="anonymous"
-  async></script>
+<script>
+  // giscus reads its settings from the `data-*` attributes of its own script
+  // element. The element is added here rather than written in the page: the
+  // client router waits for every script in a page to load before it fires
+  // `astro:page-load`, and the rest of the page's setup must not wait for
+  // giscus.app.
+  const load = (): void => {
+    const container = document.querySelector<HTMLElement>(".giscus-container");
+    if (!container?.dataset.giscus || container.dataset.loaded === "true") {
+      return;
+    }
+    container.dataset.loaded = "true";
+    const settings: Record<string, string> = JSON.parse(
+      container.dataset.giscus
+    );
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    for (const [name, value] of Object.entries(settings)) {
+      script.dataset[name] = value;
+    }
+    container.append(script);
+  };
+
+  // This script first runs on the first article of a visit, which may be
+  // after that page's `astro:page-load`; later articles get the event.
+  load();
+  document.addEventListener("astro:page-load", load);
+</script>
 
 <style>
   .giscus-container {

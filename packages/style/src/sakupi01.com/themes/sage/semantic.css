@@ -1,0 +1,128 @@
+/*
+----------------------------------------------------------------------------
+Sage palette: an alternative light theme for the blog.
+
+A pale grey-green page with near-black green text, set a step heavier, and
+forest green as the main color, in place of parchment, navy and gold. The dark values repeat the
+default palette's, so dark mode looks the same on every site.
+
+Imported only by the sites that use it, after the default tokens.
+
+It applies only with `data-palette="sage"` on the root; without it the default
+palette and weight stay. The line height is the exception: it applies always. The blog sets the attribute from
+`?palette=sage` so that the two can be compared side by side.
+----------------------------------------------------------------------------
+*/
+
+@layer theme {
+  :where(html[data-palette="sage"]) {
+    --s-color-surface-base: light-dark(
+      var(--p-color-sage-100),
+      var(--p-color-ink-900)
+    );
+    --s-color-surface-raised: light-dark(
+      var(--p-color-sage-200),
+      var(--p-color-ink-800)
+    );
+    --s-color-surface-overlay: light-dark(
+      var(--p-color-sage-200),
+      var(--p-color-ink-800)
+    );
+    --s-color-surface-interactive: light-dark(
+      var(--p-color-sage-400),
+      var(--p-color-ink-600)
+    );
+    --s-color-surface-interactive-hover: light-dark(
+      var(--p-color-sage-500),
+      var(--p-color-ink-500)
+    );
+    --s-color-text-primary: light-dark(
+      var(--p-color-sage-900),
+      var(--p-color-parchment-200)
+    );
+    --s-color-text-secondary: light-dark(
+      var(--p-color-sage-800),
+      var(--p-color-parchment-600)
+    );
+    --s-color-text-tertiary: light-dark(
+      var(--p-color-sage-800),
+      var(--p-color-parchment-600)
+    );
+    --s-color-text-inverse: light-dark(
+      var(--p-color-sage-100),
+      var(--p-color-ink-900)
+    );
+    --s-color-border-subtle: light-dark(
+      var(--p-color-sage-500),
+      var(--p-color-ink-500)
+    );
+    --s-color-border-default: light-dark(
+      var(--p-color-sage-600),
+      var(--p-color-ink-400)
+    );
+    --s-color-border-strong: light-dark(
+      var(--p-color-sage-800),
+      var(--p-color-parchment-600)
+    );
+    --s-color-primary: light-dark(
+      var(--p-color-forest-500),
+      var(--p-color-silver-400)
+    );
+    --s-color-primary-hover: light-dark(
+      var(--p-color-forest-600),
+      var(--p-color-silver-500)
+    );
+    --s-color-primary-active: light-dark(
+      var(--p-color-forest-700),
+      var(--p-color-silver-500)
+    );
+    --s-color-primary-subtle: light-dark(
+      var(--p-color-sage-300),
+      var(--p-color-ink-800)
+    );
+    --s-color-link: light-dark(
+      var(--p-color-sage-900),
+      var(--p-color-parchment-200)
+    );
+    --s-color-link-hover: light-dark(
+      var(--p-color-forest-600),
+      var(--p-color-silver-300)
+    );
+    --s-color-link-visited: light-dark(
+      var(--p-color-bronze-700),
+      var(--p-color-bronze-300)
+    );
+    --s-color-accent: light-dark(
+      var(--p-color-forest-500),
+      var(--p-color-silver-400)
+    );
+    --s-color-accent-muted: light-dark(
+      var(--p-color-bronze-700),
+      var(--p-color-bronze-300)
+    );
+    --s-color-focus: light-dark(
+      var(--p-color-forest-600),
+      var(--p-color-silver-300)
+    );
+    --s-color-on-primary: light-dark(
+      var(--p-color-sage-100),
+      var(--p-color-ink-700)
+    );
+  }
+
+  /* A little more room between lines of body text, in either palette and
+     either theme, so that switching does not move the page. */
+  :where(html) {
+    --s-line-height-base: var(--p-text-leading-relaxed);
+  }
+
+  /* Text on sage is set a step heavier than on parchment, Japanese
+     included; the darker page thins the strokes. Light theme only: dark mode keeps the default weight.
+     The theme scripts always set or clear \`.dark\` on the root. */
+  :where(html[data-palette="sage"]:not(.dark)) {
+    --s-font-weight-normal: var(--p-text-weight-sturdy);
+    --s-font-family-base: var(--p-font-serif-sturdy);
+    --s-font-family-display: var(--p-font-display-sturdy);
+    --s-font-family-serif: var(--p-font-serif-sturdy);
+  }
+}
