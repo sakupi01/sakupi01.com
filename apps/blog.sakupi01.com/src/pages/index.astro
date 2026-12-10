@@ -2,19 +2,11 @@
 import PostsByYear from "../components/PostsByYear.astro";
 import PostList from "../components/PostList.astro";
 import Layout from "../layouts/Layout.astro";
-import { allPosts } from "../utils/contents";
-import { postUrl } from "../utils/postUrl";
+import { allPosts, toPostRow } from "../utils/contents";
 ---
 
 <Layout pageTitle="Archive" description="Blog Archive" url="/">
   <PostList heading="Blog Archive" current="all">
-    <PostsByYear
-      posts={allPosts.map((post) => ({
-        url: postUrl(post),
-        title: post.data.title,
-        date: post.data.date,
-        excerpt: post.data.excerpt,
-      }))}
-    />
+    <PostsByYear posts={allPosts.map(toPostRow)} />
   </PostList>
 </Layout>

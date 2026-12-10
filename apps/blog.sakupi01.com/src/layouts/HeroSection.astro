@@ -2,24 +2,30 @@
 import Title from "@sakupi01/layout/components/Title.astro";
 import {
   convertToValidTimeDateString,
-  formatRFC2822Date,
-} from "../utils/formatRFC2822Date";
+  formatLongDate,
+} from "../utils/formatDate";
 
-const { title, image, date, update, excerpt } = Astro.props;
+interface Props {
+  title: string;
+  date: Date;
+  update: Date;
+  excerpt: string;
+}
+
+const { title, date, update, excerpt } = Astro.props;
 ---
 
 <div class="hero-section">
   <Title title={title} />
-  {image && <img src={image} alt={title} />}
   <div class="dates">
     <p class="published">
       Published on <time datetime={convertToValidTimeDateString(date)}
-        >{formatRFC2822Date(date)}</time
+        >{formatLongDate(date)}</time
       >
     </p>
     <p class="update">
       Updated on <time datetime={convertToValidTimeDateString(update)}
-        >{formatRFC2822Date(update)}</time
+        >{formatLongDate(update)}</time
       >
     </p>
   </div>

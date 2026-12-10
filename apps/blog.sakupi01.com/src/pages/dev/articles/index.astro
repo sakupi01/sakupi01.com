@@ -1,24 +1,5 @@
 ---
-import PostsByYear from "../../../components/PostsByYear.astro";
-import PostList from "../../../components/PostList.astro";
-import Layout from "../../../layouts/Layout.astro";
-import { allTechPosts } from "../../../utils/contents";
-import { postUrl } from "../../../utils/postUrl";
+import DevPage from "../index.astro";
 ---
 
-<Layout
-  pageTitle="Tech Articles Archive"
-  description="Tech Articles Archive"
-  url="/dev/"
->
-  <PostList heading="Dev" current="dev">
-    <PostsByYear
-      posts={allTechPosts.map((post) => ({
-        url: postUrl(post),
-        title: post.data.title,
-        date: post.data.date,
-        excerpt: post.data.excerpt,
-      }))}
-    />
-  </PostList>
-</Layout>
+<DevPage />

@@ -1,67 +1,71 @@
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { ZennArticleObjSchema } from "../schema";
 import { assertNonNullable } from "./assertNonNullable";
+import { postUrl } from "./postUrl";
 
-async function fetchZennData() {
+/** A post in the lists: an in-house entry or a Zenn article. */
+export interface Post {
+  id: string;
+  data: Pick<
+    CollectionEntry<"blog">["data"],
+    "title" | "date" | "excerpt" | "tags"
+  >;
+}
+
+/** What a post list shows for one post. */
+export interface PostRow {
+  url: string;
+  title: string;
+  date: Date;
+  excerpt: string;
+}
+
+export function toPostRow(post: Post): PostRow {
+  return {
+    url: postUrl(post),
+    title: post.data.title,
+    date: post.data.date,
+    excerpt: post.data.excerpt,
+  };
+}
+
+async function fetchZennPosts(): Promise<Post[]> {
   const zennUrl = import.meta.env.ZENN_URL;
   assertNonNullable(zennUrl);
   const res = await fetch(zennUrl);
-  return ZennArticleObjSchema.parse(await res.json());
+  const { articles } = ZennArticleObjSchema.parse(await res.json());
+  return articles.map((entry) => ({
+    id: entry.path,
+    data: {
+      title: entry.title,
+      // Zenn sends a JST timestamp. In-house posts are dated by a UTC
+      // midnight of their JST day, and every list formats in UTC, so keep
+      // only the day here too.
+      date: new Date(entry.published_at.slice(0, 10)),
+      excerpt: "Blog written on Zenn",
+      tags: ["zenn"],
+    },
+  }));
 }
 
-export const zennArticles = async () => {
-  const zennData = await fetchZennData();
-  return zennData.articles.map((entry) => {
-    return {
-      id: entry.path,
-      data: {
-        title: entry.title,
-        // Zenn sends a JST timestamp. In-house posts are dated by a UTC
-        // midnight of their JST day, and every list formats in UTC, so keep
-        // only the day here too.
-        date: new Date(entry.published_at.slice(0, 10)),
-        excerpt: "Blog written on Zenn",
-        tags: "zenn",
-        category: "dev",
-        status: "published",
-      },
-    };
-  });
-};
+const newestFirst = (a: Post, b: Post) =>
+  b.data.date.getTime() - a.data.date.getTime();
+
+const zennPosts = await fetchZennPosts();
 
 export const allHouseBlogPosts = (await getCollection("blog")).filter(
   (entry) => entry.data.status === "published"
 );
 
-const allHouseTechBlogPosts = (await getCollection("blog")).filter(
-  (entry) => entry.id.startsWith("dev") && entry.data.status === "published"
+export const allPosts: Post[] = [...zennPosts, ...allHouseBlogPosts].sort(
+  newestFirst
 );
 
-const allHouseLifeBlogPosts = (await getCollection("blog")).filter(
-  (entry) => entry.id.startsWith("life") && entry.data.status === "published"
-);
+export const allTechPosts: Post[] = [
+  ...zennPosts,
+  ...allHouseBlogPosts.filter((entry) => entry.id.startsWith("dev")),
+].sort(newestFirst);
 
-export const allTechPosts = await Promise.all([
-  ...(await zennArticles()),
-  ...allHouseTechBlogPosts,
-]).then((posts) =>
-  posts.sort((a, b) => {
-    return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-  })
-);
-
-export const allLifePosts = await Promise.all([...allHouseLifeBlogPosts]).then(
-  (posts) =>
-    posts.sort((a, b) => {
-      return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-    })
-);
-
-export const allPosts = await Promise.all([
-  ...(await zennArticles()),
-  ...allHouseBlogPosts,
-]).then((posts) =>
-  posts.sort((a, b) => {
-    return new Date(b.data.date).getTime() - new Date(a.data.date).getTime();
-  })
-);
+export const allLifePosts = allHouseBlogPosts
+  .filter((entry) => entry.id.startsWith("life"))
+  .sort(newestFirst);
