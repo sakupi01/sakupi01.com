@@ -7,11 +7,5 @@ export {
   repository,
   socialLinks,
 } from "./data/profile";
-export {
-  setupThemeToggle,
-  initializeTheme,
-  setTheme,
-  getInitialTheme,
-  type Theme,
-} from "./functions/setupThemeToggle";
+export { setupThemeToggle } from "./functions/setupThemeToggle";
 export { setupPetalHover } from "./functions/setupPetalHover";

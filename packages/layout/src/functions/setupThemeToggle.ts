@@ -1,14 +1,7 @@
-// Themes type definition
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
-/**
- * Gets the initial theme from localStorage or system preference
- * @returns The initial theme ('light' or 'dark')
- */
-export const getInitialTheme = (): Theme => {
-  // Check if we're in a browser environment
-  if (typeof window === "undefined") return "light";
-
+/** The stored theme, or the system preference where none is stored. */
+const getInitialTheme = (): Theme => {
   const savedTheme = localStorage.getItem("theme") as Theme | null;
   if (savedTheme) {
     return savedTheme;
@@ -22,27 +15,12 @@ export const getInitialTheme = (): Theme => {
  * Sets the theme in localStorage and updates DOM
  * @param theme The theme to set ('light' or 'dark')
  */
-export const setTheme = (theme: Theme): void => {
+const setTheme = (theme: Theme): void => {
   localStorage.setItem("theme", theme);
   document.documentElement.classList.toggle("dark", theme === "dark");
 
   const themeToggle = document.getElementById("themeToggle");
   themeToggle?.classList.toggle("theme-toggle--toggled", theme === "light");
-};
-
-/**
- * Initializes the theme from localStorage or system preference
- */
-export const initializeTheme = (): void => {
-  const savedTheme = localStorage.getItem("theme") as Theme | null;
-  if (savedTheme) {
-    setTheme(savedTheme);
-  } else {
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches;
-    setTheme(prefersDark ? "dark" : "light");
-  }
 };
 
 let systemThemeWatched = false;
@@ -53,8 +31,7 @@ let systemThemeWatched = false;
  * toggle button that has not been bound yet.
  */
 export const setupThemeToggle = (): void => {
-  // Initialize theme
-  initializeTheme();
+  setTheme(getInitialTheme());
 
   // Listen for system theme changes
   if (!systemThemeWatched) {

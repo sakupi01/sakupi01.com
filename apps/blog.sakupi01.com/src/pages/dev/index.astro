@@ -5,11 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import { allTechPosts, toPostRow } from "../../utils/contents";
 ---
 
-<Layout
-  pageTitle="Tech Articles Archive"
-  description="Tech Articles Archive"
-  url="/dev/"
->
+<Layout pageTitle="Tech Articles Archive" description="Tech Articles Archive">
   <PostList heading="Dev" current="dev">
     <PostsByYear posts={allTechPosts.map(toPostRow)} />
   </PostList>

@@ -24,7 +24,6 @@ const { posts } = Astro.props;
 <Layout
   pageTitle={`Posts tagged with #${tag}`}
   description={`Posts tagged with #${tag}`}
-  url={`/tags/${encodeURIComponent(tag)}/`}
 >
   <PostList heading={`#${tag}`} current="tags">
     <PostsByYear posts={posts.map(toPostRow)} />
