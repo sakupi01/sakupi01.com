@@ -1,4 +1,4 @@
-const u=`/*
+const d=`/*
 ----------------------------------------------------------------------------
 Primitive design tokens (--p- prefix).
 
@@ -364,6 +364,60 @@ by semantic tokens, not used directly in components.
   );
 
   /*
+  Parchment / Ink / Gold / Bronze
+  Fixed swatches (not derived from --l-*): the page palette pairs a warm
+  paper with a navy ink, and each step is tuned against the other.
+  */
+
+  /* Parchment: warm paper. 100 is the light page, 600 the dark-mode muted text */
+  --p-color-parchment-100: oklch(98.2% 0.007 87.5);
+  --p-color-parchment-200: oklch(96.8% 0.01 85);
+  --p-color-parchment-300: oklch(91.7% 0.015 85);
+  --p-color-parchment-400: oklch(90% 0.026 85);
+  --p-color-parchment-500: oklch(87.2% 0.018 85);
+  --p-color-parchment-600: oklch(75% 0.037 87.5);
+
+  /* Sage: the light page, a pale grey-green. 100 is the page; 800 and 900
+     are dark enough to be text on it */
+  --p-color-sage-100: oklch(89.5% 0.03 110);
+  --p-color-sage-200: oklch(87% 0.032 110);
+  --p-color-sage-300: oklch(84.5% 0.034 110);
+  --p-color-sage-400: oklch(82% 0.038 110);
+  --p-color-sage-500: oklch(79% 0.04 110);
+  --p-color-sage-600: oklch(68% 0.045 112);
+  --p-color-sage-800: oklch(38% 0.03 130);
+  --p-color-sage-900: oklch(21% 0.015 145);
+
+  /* Forest: the main color on sage */
+  --p-color-forest-500: oklch(47% 0.09 150);
+  --p-color-forest-600: oklch(40% 0.085 150);
+  --p-color-forest-700: oklch(33% 0.07 150);
+
+  /* Ink: navy. 700 is the light-mode text, 900 the dark page */
+  --p-color-ink-400: oklch(54% 0.036 257);
+  --p-color-ink-500: oklch(35.9% 0.03 257);
+  --p-color-ink-600: oklch(31% 0.031 257);
+  --p-color-ink-700: oklch(27.9% 0.03 257);
+  --p-color-ink-800: oklch(25.9% 0.029 257);
+  --p-color-ink-900: oklch(22.8% 0.028 257);
+
+  /* Gold: accent lines. 700 is dark enough to be text on parchment */
+  --p-color-gold-500: oklch(77.1% 0.147 85);
+  --p-color-gold-600: oklch(71.9% 0.134 85);
+  --p-color-gold-700: oklch(52% 0.11 80);
+
+  /* Silver: the main color on dark backgrounds, in place of gold */
+  --p-color-silver-300: oklch(84% 0.012 250);
+  --p-color-silver-400: oklch(78% 0.012 250);
+  --p-color-silver-500: oklch(72% 0.012 250);
+
+  /* Bronze: secondary accent */
+  --p-color-bronze-300: oklch(74% 0.08 65);
+  --p-color-bronze-500: oklch(59.7% 0.094 64);
+  --p-color-bronze-600: oklch(52.4% 0.074 65);
+  --p-color-bronze-700: oklch(44% 0.07 65);
+
+  /*
   --------------------------------------------------------------------------
   Typography primitives
   
@@ -393,8 +447,20 @@ by semantic tokens, not used directly in components.
     oxygen, ubuntu, cantarell, "Helvetica Neue", arial, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --p-font-serif:
-    alegreya, "Fallback for Alegreya", georgia, cambria, "Times New Roman",
-    times, serif;
+    "EB Garamond Variable", "Fallback for EB Garamond", "Mincho JP",
+    "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --p-font-display:
+    "Cormorant Garamond Variable", "Fallback for Cormorant Garamond",
+    "Mincho JP", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+
+  /* The serif stacks with the Mincho that follows heavier weights */
+  --p-font-serif-sturdy:
+    "EB Garamond Variable", "Fallback for EB Garamond", "Mincho JP Sturdy",
+    "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --p-font-display-sturdy:
+    "Cormorant Garamond Variable", "Fallback for Cormorant Garamond",
+    "Mincho JP Sturdy", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP",
+    serif;
   --p-font-mono:
     cartograph, "Fallback for Cascadia", ui-monospace, "Source Code Pro", menlo,
     consolas, "DejaVu Sans Mono", monospace;
@@ -433,6 +499,7 @@ by semantic tokens, not used directly in components.
   --p-step-4-5: calc(var(--p-text-base) * pow(var(--p-text-ratio), 4.5));
   --p-step-5: calc(var(--p-text-base) * pow(var(--p-text-ratio), 5));
   --p-step-6: calc(var(--p-text-base) * pow(var(--p-text-ratio), 6));
+  --p-step-7: calc(var(--p-text-base) * pow(var(--p-text-ratio), 7));
 
   /* Line heights — unitless so they scale naturally with font-size */
   --p-text-leading-tight: 1.2;
@@ -444,8 +511,11 @@ by semantic tokens, not used directly in components.
   /* Font weights */
   --p-text-weight-light: 300;
   --p-text-weight-regular: 400;
+  --p-text-weight-book: 450;
   --p-text-weight-medium: 500;
+  --p-text-weight-sturdy: 560;
   --p-text-weight-semibold: 600;
+  --p-text-weight-heading: 650;
   --p-text-weight-bold: 700;
 
   /*
@@ -601,7 +671,7 @@ by semantic tokens, not used directly in components.
   --p-z-popover: 500;
   --p-z-tooltip: 600;
 }
-`,v=`/*
+`,u=`/*
 ----------------------------------------------------------------------------
 Semantic tokens: --s- prefix
 
@@ -620,32 +690,32 @@ in components and layouts instead of primitives directly.
 
   /* Base background of the page */
   --s-color-surface-base: light-dark(
-    var(--p-color-neutral-100),
-    var(--p-color-neutral-900)
+    var(--p-color-parchment-100),
+    var(--p-color-ink-900)
   );
 
   /* Elevated surface for cards, panels, etc. */
   --s-color-surface-raised: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Overlay surface for modals, drawers, etc. */
   --s-color-surface-overlay: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-900)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Default surface for clickable elements */
   --s-color-surface-interactive: light-dark(
-    var(--p-color-neutral-300),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-400),
+    var(--p-color-ink-600)
   );
 
   /* Hovered interactive surface */
   --s-color-surface-interactive-hover: light-dark(
-    var(--p-color-neutral-400),
-    var(--p-color-neutral-600)
+    var(--p-color-parchment-500),
+    var(--p-color-ink-500)
   );
 
   /* -------------------------------------------------------------------------
@@ -654,20 +724,20 @@ in components and layouts instead of primitives directly.
 
   /* Headings and body text */
   --s-color-text-primary: light-dark(
-    var(--p-color-neutral-800),
-    var(--p-color-neutral-100)
+    var(--p-color-ink-700),
+    var(--p-color-parchment-200)
   );
 
   /* Supporting text and labels */
   --s-color-text-secondary: light-dark(
-    var(--p-color-neutral-600),
-    var(--p-color-neutral-300)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
   );
 
   /* Placeholders, hints, and tertiary information */
   --s-color-text-tertiary: light-dark(
-    var(--p-color-neutral-500),
-    var(--p-color-neutral-400)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
   );
 
   /* Disabled state */
@@ -678,39 +748,70 @@ in components and layouts instead of primitives directly.
 
   /* Text on colored/dark backgrounds */
   --s-color-text-inverse: light-dark(
-    var(--p-color-neutral-200),
-    var(--p-color-neutral-800)
+    var(--p-color-parchment-100),
+    var(--p-color-ink-900)
   );
 
   /* -------------------------------------------------------------------------
       Colors: Interactive Elements
       ------------------------------------------------------------------------- */
 
-  /* CTAs and primary actions */
-  --s-color-primary: var(--p-color-flamingo-500);
-  --s-color-primary-hover: var(--p-color-flamingo-600);
-  --s-color-primary-active: var(--p-color-flamingo-700);
+  /* CTAs and primary actions. The main color is gold on parchment and
+     silver on ink. */
+  --s-color-primary: light-dark(
+    var(--p-color-gold-500),
+    var(--p-color-silver-400)
+  );
+  --s-color-primary-hover: light-dark(
+    var(--p-color-gold-600),
+    var(--p-color-silver-500)
+  );
+  --s-color-primary-active: light-dark(
+    var(--p-color-gold-700),
+    var(--p-color-silver-500)
+  );
+
+  /* The blockquote background. No darker than parchment-200 in light mode:
+     bronze and gold-700 text on it has to keep 4.5:1. */
   --s-color-primary-subtle: light-dark(
-    var(--p-color-flamingo-200),
-    var(--p-color-flamingo-800)
+    var(--p-color-parchment-200),
+    var(--p-color-ink-800)
   );
 
   /* Links */
   --s-color-link: light-dark(
-    var(--p-color-flamingo-600),
-    var(--p-color-flamingo-300)
+    var(--p-color-ink-700),
+    var(--p-color-parchment-200)
   );
   --s-color-link-hover: light-dark(
-    var(--p-color-flamingo-700),
-    var(--p-color-flamingo-200)
+    var(--p-color-gold-700),
+    var(--p-color-silver-300)
   );
   --s-color-link-visited: light-dark(
-    var(--p-color-lavender-600),
-    var(--p-color-lavender-300)
+    var(--p-color-bronze-600),
+    var(--p-color-bronze-300)
   );
 
-  /* Focus ring — high contrast for accessibility */
-  --s-color-focus: var(--p-color-flamingo-500);
+  /* Accents: the main color for rules and ornaments (gold is too light for
+     text on parchment), bronze where the accent is text and has to reach
+     4.5:1 */
+  --s-color-accent: light-dark(
+    var(--p-color-gold-500),
+    var(--p-color-silver-400)
+  );
+  --s-color-accent-muted: light-dark(
+    var(--p-color-bronze-600),
+    var(--p-color-bronze-300)
+  );
+
+  /* Text set on --s-color-primary, which is light in both themes */
+  --s-color-on-primary: var(--p-color-ink-700);
+
+  /* Focus ring — gold on parchment is below 3:1, so light mode uses bronze */
+  --s-color-focus: light-dark(
+    var(--p-color-bronze-500),
+    var(--p-color-silver-300)
+  );
 
   /* -------------------------------------------------------------------------
       Colors: Feedback & Status
@@ -766,20 +867,27 @@ in components and layouts instead of primitives directly.
 
   /* Dividers and low-emphasis borders */
   --s-color-border-subtle: light-dark(
-    var(--p-color-neutral-300),
-    var(--p-color-neutral-700)
+    var(--p-color-parchment-500),
+    var(--p-color-ink-500)
   );
 
   /* Standard borders for inputs, cards, etc. */
   --s-color-border-default: light-dark(
-    var(--p-color-neutral-400),
-    var(--p-color-neutral-600)
+    var(--p-color-parchment-600),
+    var(--p-color-ink-400)
   );
 
   /* Strong borders and separators */
   --s-color-border-strong: light-dark(
-    var(--p-color-neutral-600),
-    var(--p-color-neutral-500)
+    var(--p-color-ink-400),
+    var(--p-color-parchment-600)
+  );
+
+  /* Hairlines around the footer and other quiet separators */
+  --s-color-border-accent: color-mix(
+    in oklab,
+    var(--s-color-accent-muted) 20%,
+    transparent
   );
 
   /* Focus outline */
@@ -789,7 +897,8 @@ in components and layouts instead of primitives directly.
       Typography: Font Families
       ------------------------------------------------------------------------- */
 
-  --s-font-family-base: var(--p-font-sans);
+  --s-font-family-base: var(--p-font-serif);
+  --s-font-family-display: var(--p-font-display);
   --s-font-family-serif: var(--p-font-serif);
   --s-font-family-mono: var(--p-font-mono);
 
@@ -807,6 +916,7 @@ in components and layouts instead of primitives directly.
   --s-font-size-3xl: var(--p-step-4);
   --s-font-size-4xl: var(--p-step-5);
   --s-font-size-5xl: var(--p-step-6);
+  --s-font-size-6xl: var(--p-step-7);
 
   /* Heading-specific aliases */
   --s-font-size-h1: var(--p-step-6);
@@ -820,9 +930,11 @@ in components and layouts instead of primitives directly.
      Typography: weights — reference renamed primitives
      ------------------------------------------------------------------------- */
 
-  --s-font-weight-normal: var(--p-text-weight-regular);
+  /* Body text sits a step above regular: the Garamonds are light on screen */
+  --s-font-weight-normal: var(--p-text-weight-book);
   --s-font-weight-medium: var(--p-text-weight-medium);
   --s-font-weight-semibold: var(--p-text-weight-semibold);
+  --s-font-weight-heading: var(--p-text-weight-heading);
   --s-font-weight-bold: var(--p-text-weight-bold);
 
   /* -------------------------------------------------------------------------
@@ -1021,4 +1133,4 @@ in components and layouts instead of primitives directly.
   --s-container-6xl: 72rem; /* ~1152px */
   --s-container-7xl: 80rem; /* ~1280px */
 }
-`;function h(n,l){const a=new RegExp(`(${l}[a-z0-9-]+)\\s*:`,"gi"),s=n.matchAll(a),i=new Set;for(const p of s)p[1]&&i.add(p[1]);return Array.from(i).sort()}function d(n){const l=/^--p-color-([a-z]+)-(\d+)$/,a=new Map;for(const s of n){const i=s.match(l);if(i){const[,p,c]=i;if(!p||!c)continue;a.has(p)||a.set(p,new Set),a.get(p).add(Number(c))}}return Array.from(a.entries()).map(([s,i])=>({name:s,range:Array.from(i).sort((p,c)=>p-c)})).sort((s,i)=>s.name.localeCompare(i.name))}function r(n,l,a){return n.filter(s=>l.test(s)).map(s=>({token:s,label:a?a(s):s}))}function e(n,l){return n.replace(l,"").split("-").map(a=>a.charAt(0).toUpperCase()+a.slice(1)).join(" ")}const t=h(u,"--p-"),m={colorScales:d(t),fonts:r(t,/^--p-font-(sans|serif|mono)$/,n=>e(n,"--p-font-")),typeScale:r(t,/^--p-step--?\d+$/,n=>`Step ${n.replace("--p-step-","")}`).sort((n,l)=>{const a=Number(n.token.replace("--p-step-","")),s=Number(l.token.replace("--p-step-",""));return a-s}),lineHeights:r(t,/^--p-leading-/,n=>e(n,"--p-leading-")),weights:r(t,/^--p-weight-/,n=>e(n,"--p-weight-")),fixedSpaces:r(t,/^--p-space-[23]?x[sl]$/,n=>n.replace("--p-space-","").toUpperCase()).sort((n,l)=>{const a=["3xs","2xs","xs","s","m","l","xl","2xl","3xl"],s=a.indexOf(n.token.replace("--p-space-","")),i=a.indexOf(l.token.replace("--p-space-",""));return s-i}),fluidSpaces:r(t,/^--p-space-[23]?x[sl]-[23]?x[sl]$/,n=>n.replace("--p-space-","").toUpperCase()),lineHeightSpaces:r(t,/^--p-space-lh-/,n=>n.replace("--p-space-lh-","LH ").toUpperCase()),borders:r(t,/^--p-border-\d+$/,n=>n.replace("--p-border-","")).sort((n,l)=>Number(n.label)-Number(l.label)),radii:r(t,/^--p-radius-/,n=>e(n,"--p-radius-")),icons:r(t,/^--p-icon-/,n=>e(n,"--p-icon-")),durations:r(t,/^--p-duration-/,n=>e(n,"--p-duration-")),easings:r(t,/^--p-ease-/,n=>e(n,"--p-ease-")),shadows:r(t,/^--p-shadow-/,n=>e(n,"--p-shadow-")),zIndex:r(t,/^--p-z-/,n=>e(n,"--p-z-"))},o=h(v,"--s-"),x={surfaces:r(o,/^--s-color-surface-/,n=>e(n,"--s-color-surface-")),textColors:r(o,/^--s-color-text-/,n=>e(n,"--s-color-text-")),interactive:r(o,/^--s-color-(primary|link|focus)/,n=>e(n,"--s-color-")),feedback:r(o,/^--s-color-(success|warning|error|info)/,n=>e(n,"--s-color-")),borders:r(o,/^--s-color-border-/,n=>e(n,"--s-color-border-")),fontFamilies:r(o,/^--s-font-family-/,n=>e(n,"--s-font-family-")),fontSizes:r(o,/^--s-font-size-(xs|sm|base|lg|xl|\dxl)$/,n=>e(n,"--s-font-size-")),headingSizes:r(o,/^--s-font-size-h\d$/,n=>n.replace("--s-font-size-h","H").toUpperCase()),lineHeights:r(o,/^--s-line-height-(tight|base|relaxed)$/,n=>e(n,"--s-line-height-")),headingLineHeights:r(o,/^--s-line-height-h\d$/,n=>n.replace("--s-line-height-h","H").toUpperCase()),fontWeights:r(o,/^--s-font-weight-/,n=>e(n,"--s-font-weight-")),gaps:r(o,/^--s-space-gap-(xs|sm|md|lg|xl|\dxl)$/,n=>e(n,"--s-space-gap-")),fluidGaps:r(o,/^--s-space-gap-fluid-/,n=>e(n,"--s-space-gap-fluid-")),gutters:r(o,/^--s-space-gutter-/,n=>e(n,"--s-space-gutter-")),borderWidths:r(o,/^--s-border-width-/,n=>e(n,"--s-border-width-")),borderRadii:r(o,/^--s-border-radius-/,n=>e(n,"--s-border-radius-")),iconSizes:r(o,/^--s-icon-size-/,n=>e(n,"--s-icon-size-")),durations:r(o,/^--s-duration-/,n=>e(n,"--s-duration-")),easings:r(o,/^--s-ease-/,n=>e(n,"--s-ease-")),transitions:r(o,/^--s-transition-/,n=>e(n,"--s-transition-")),shadows:r(o,/^--s-shadow-/,n=>e(n,"--s-shadow-")),focus:r(o,/^--s-focus-/,n=>e(n,"--s-focus-")),interactiveStates:r(o,/^--s-(hover|active)-/,n=>e(n,"--s-")),zIndex:r(o,/^--s-z-index-/,n=>e(n,"--s-z-index-")),containers:r(o,/^--s-container-/,n=>e(n,"--s-container-"))};export{m as p,x as s};
+`;function h(n,l){const a=new RegExp(`(${l}[a-z0-9-]+)\\s*:`,"gi"),s=n.matchAll(a),i=new Set;for(const p of s)p[1]&&i.add(p[1]);return Array.from(i).sort()}function m(n){const l=/^--p-color-([a-z]+)-(\d+)$/,a=new Map;for(const s of n){const i=s.match(l);if(i){const[,p,c]=i;if(!p||!c)continue;a.has(p)||a.set(p,new Set),a.get(p).add(Number(c))}}return Array.from(a.entries()).map(([s,i])=>({name:s,range:Array.from(i).sort((p,c)=>p-c)})).sort((s,i)=>s.name.localeCompare(i.name))}function r(n,l,a){return n.filter(s=>l.test(s)).map(s=>({token:s,label:a?a(s):s}))}function e(n,l){return n.replace(l,"").split("-").map(a=>a.charAt(0).toUpperCase()+a.slice(1)).join(" ")}const t=h(d,"--p-"),v={colorScales:m(t),fonts:r(t,/^--p-font-(sans|serif|mono)$/,n=>e(n,"--p-font-")),typeScale:r(t,/^--p-step--?\d+$/,n=>`Step ${n.replace("--p-step-","")}`).sort((n,l)=>{const a=Number(n.token.replace("--p-step-","")),s=Number(l.token.replace("--p-step-",""));return a-s}),lineHeights:r(t,/^--p-leading-/,n=>e(n,"--p-leading-")),weights:r(t,/^--p-weight-/,n=>e(n,"--p-weight-")),fixedSpaces:r(t,/^--p-space-[23]?x[sl]$/,n=>n.replace("--p-space-","").toUpperCase()).sort((n,l)=>{const a=["3xs","2xs","xs","s","m","l","xl","2xl","3xl"],s=a.indexOf(n.token.replace("--p-space-","")),i=a.indexOf(l.token.replace("--p-space-",""));return s-i}),fluidSpaces:r(t,/^--p-space-[23]?x[sl]-[23]?x[sl]$/,n=>n.replace("--p-space-","").toUpperCase()),lineHeightSpaces:r(t,/^--p-space-lh-/,n=>n.replace("--p-space-lh-","LH ").toUpperCase()),borders:r(t,/^--p-border-\d+$/,n=>n.replace("--p-border-","")).sort((n,l)=>Number(n.label)-Number(l.label)),radii:r(t,/^--p-radius-/,n=>e(n,"--p-radius-")),icons:r(t,/^--p-icon-/,n=>e(n,"--p-icon-")),durations:r(t,/^--p-duration-/,n=>e(n,"--p-duration-")),easings:r(t,/^--p-ease-/,n=>e(n,"--p-ease-")),shadows:r(t,/^--p-shadow-/,n=>e(n,"--p-shadow-")),zIndex:r(t,/^--p-z-/,n=>e(n,"--p-z-"))},o=h(u,"--s-"),x={surfaces:r(o,/^--s-color-surface-/,n=>e(n,"--s-color-surface-")),textColors:r(o,/^--s-color-text-/,n=>e(n,"--s-color-text-")),interactive:r(o,/^--s-color-(primary|link|focus)/,n=>e(n,"--s-color-")),feedback:r(o,/^--s-color-(success|warning|error|info)/,n=>e(n,"--s-color-")),borders:r(o,/^--s-color-border-/,n=>e(n,"--s-color-border-")),fontFamilies:r(o,/^--s-font-family-/,n=>e(n,"--s-font-family-")),fontSizes:r(o,/^--s-font-size-(xs|sm|base|lg|xl|\dxl)$/,n=>e(n,"--s-font-size-")),headingSizes:r(o,/^--s-font-size-h\d$/,n=>n.replace("--s-font-size-h","H").toUpperCase()),lineHeights:r(o,/^--s-line-height-(tight|base|relaxed)$/,n=>e(n,"--s-line-height-")),headingLineHeights:r(o,/^--s-line-height-h\d$/,n=>n.replace("--s-line-height-h","H").toUpperCase()),fontWeights:r(o,/^--s-font-weight-/,n=>e(n,"--s-font-weight-")),gaps:r(o,/^--s-space-gap-(xs|sm|md|lg|xl|\dxl)$/,n=>e(n,"--s-space-gap-")),fluidGaps:r(o,/^--s-space-gap-fluid-/,n=>e(n,"--s-space-gap-fluid-")),gutters:r(o,/^--s-space-gutter-/,n=>e(n,"--s-space-gutter-")),borderWidths:r(o,/^--s-border-width-/,n=>e(n,"--s-border-width-")),borderRadii:r(o,/^--s-border-radius-/,n=>e(n,"--s-border-radius-")),iconSizes:r(o,/^--s-icon-size-/,n=>e(n,"--s-icon-size-")),durations:r(o,/^--s-duration-/,n=>e(n,"--s-duration-")),easings:r(o,/^--s-ease-/,n=>e(n,"--s-ease-")),transitions:r(o,/^--s-transition-/,n=>e(n,"--s-transition-")),shadows:r(o,/^--s-shadow-/,n=>e(n,"--s-shadow-")),focus:r(o,/^--s-focus-/,n=>e(n,"--s-focus-")),interactiveStates:r(o,/^--s-(hover|active)-/,n=>e(n,"--s-")),zIndex:r(o,/^--s-z-index-/,n=>e(n,"--s-z-index-")),containers:r(o,/^--s-container-/,n=>e(n,"--s-container-"))};export{v as p,x as s};
