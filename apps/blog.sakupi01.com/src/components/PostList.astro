@@ -56,39 +56,3 @@ const categories = [
     keptScroll = null;
   });
 </script>
-
-<style>
-  .post-list {
-    h1 {
-      font-size: var(--s-font-size-2xl);
-      margin-block: var(--s-space-gap-sm) var(--s-space-gap-xs);
-    }
-
-    /* One row under the heading, so the list keeps the full width. */
-    nav {
-      font-size: var(--s-font-size-xs);
-      margin-block-end: var(--s-space-gap-lg);
-    }
-
-    nav ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--s-space-gap-3xs) var(--s-space-gap-sm);
-      margin: 0;
-      padding: 0;
-    }
-
-    nav li {
-      display: block;
-      margin-inline: 0;
-    }
-
-    nav a {
-      color: var(--s-color-text-secondary);
-
-      &[aria-current="page"] {
-        color: var(--s-color-text-primary);
-      }
-    }
-  }
-</style>

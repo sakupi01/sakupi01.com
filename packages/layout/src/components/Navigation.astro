@@ -62,7 +62,7 @@ const isBlogsNav =
   (stripTrailingSlash(pathname) === "/" && isOnBlogSite);
 ---
 
-<div>
+<div class="site-nav">
   <nav id="nav">
     <a
       href={homeHref}
@@ -88,15 +88,11 @@ const isBlogsNav =
     >
       Blogs
     </a>
-    <a
-      href={slidesHref}
-      target="_blank"
-      class="nav-item link-rule touch-target">{"Talks"}</a
+    <a href={slidesHref} target="_blank" class="nav-item link-rule touch-target"
+      >{"Talks"}</a
     >
-    <a
-      href={studioHref}
-      target="_blank"
-      class="nav-item link-rule touch-target">{"Studio"}</a
+    <a href={studioHref} target="_blank" class="nav-item link-rule touch-target"
+      >{"Studio"}</a
     >
     <a
       href={`${blogBase}feed.xml`}
@@ -106,44 +102,3 @@ const isBlogsNav =
   </nav>
   <a href="#footer" aria-label="Menu" hidden><HamburgerIcon /></a>
 </div>
-
-<style>
-  div {
-    color: var(--s-color-text-secondary);
-    font-size: var(--s-font-size-base);
-
-    nav {
-      display: grid;
-      gap: var(--s-space-gap-xs);
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(min(100%, 2em), max-content)
-      );
-      justify-content: end;
-
-      > * {
-        white-space: nowrap;
-      }
-    }
-  }
-
-  /* Respects text-scale */
-  @container (width <= 34.375em) {
-    div {
-      display: grid;
-      grid-template-columns: 1fr auto;
-
-      nav {
-        display: none;
-      }
-
-      a[href="#footer"] {
-        border-block-end: none;
-        display: grid;
-        grid-column: -1;
-        padding: 0;
-        place-items: center;
-      }
-    }
-  }
-</style>
