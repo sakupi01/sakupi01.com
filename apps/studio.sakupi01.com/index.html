@@ -7,10 +7,6 @@
   <meta name="description"
     content="The personal website of saku. A Front-end developer, Design Technologist, and an enthusiast of all things about Web & UI" />
   <link rel="icon" type="image/svg+xml" href="https://sakupi01.com/favicon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap"
-    rel="stylesheet">
   <meta property="og:title" content="@sakupi01.com studio | studio.sakupi01.com" />
   <meta property="og:type" content="website" />
   <meta property="og:description"
@@ -22,29 +18,47 @@
   <link rel="stylesheet" type="text/css" href="https://sakupi01.github.io/sakupi01.com/css/index.css">
   <link rel="stylesheet" type="text/css" href="https://sakupi01.github.io/sakupi01.com/sakupi01.com/index.css">
   <link rel="stylesheet" type="text/css" href="https://sakupi01.github.io/sakupi01.com/sakupi01.com/markdown.css">
-  <link rel="stylesheet" type="text/css" href="shared/pre-redesign-theme.css">
-  <style>
-    :where(html) {
-      color-scheme: only light;
-    }
-  </style>
+  <script src="https://sakupi01.github.io/sakupi01.com/sakupi01.com/site/theme.js"></script>
 </head>
 
 
 <body class="page">
 
-
-  <header>
-    <nav>
-      <div class="header-icon">
-        <a href="https://sakupi01.com"> <img class=logo alt="saku's logo" width="50" height="50"
-            src="https://sakupi01.github.io/slides/assets/icon_round.ico"> </a>
+  <!-- The same header as blog.sakupi01.com (packages/layout: Header,
+       Navigation, ThemeIcon), written by hand: this site is static HTML. Its
+       styles come from sakupi01.com/index.css, its script from theme.js. -->
+  <header class="site-header site-header--page">
+    <div class="left">
+      <a href="https://sakupi01.com" class="home-link">@sakupi01</a>
+    </div>
+    <div class="right">
+      <div class="site-nav">
+        <nav id="nav">
+          <a href="https://sakupi01.com" class="nav-item link-rule touch-target">Home</a>
+          <a href="https://blog.sakupi01.com/" class="nav-item link-rule touch-target">Blogs</a>
+          <a href="https://sakupi01.github.io/slides/" target="_blank" class="nav-item link-rule touch-target">Talks</a>
+          <a href="https://studio.sakupi01.com/" class="nav-item link-rule touch-target nav-item--here link-rule--drawn" aria-current="page">Studio</a>
+          <a href="https://blog.sakupi01.com/feed.xml" target="_blank" class="nav-item link-rule touch-target">RSS</a>
+        </nav>
       </div>
-    </nav>
+      <button id="themeToggle" class="theme-toggle touch-target" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="1em" height="1em" fill="currentColor" class="theme-toggle__expand" viewBox="0 0 32 32">
+          <clipPath id="theme-toggle__expand__cutout">
+            <path d="M0-11h25a1 1 0 0017 13v30H0Z"></path>
+          </clipPath>
+          <g clip-path="url(#theme-toggle__expand__cutout)">
+            <circle cx="16" cy="16" r="8.4"></circle>
+            <path d="M18.3 3.2c0 1.3-1 2.3-2.3 2.3s-2.3-1-2.3-2.3S14.7.9 16 .9s2.3 1 2.3 2.3zm-4.6 25.6c0-1.3 1-2.3 2.3-2.3s2.3 1 2.3 2.3-1 2.3-2.3 2.3-2.3-1-2.3-2.3zm15.1-10.5c-1.3 0-2.3-1-2.3-2.3s1-2.3 2.3-2.3 2.3 1 2.3 2.3-1 2.3-2.3 2.3zM3.2 13.7c1.3 0 2.3 1 2.3 2.3s-1 2.3-2.3 2.3S.9 17.3.9 16s1-2.3 2.3-2.3zm5.8-7C9 7.9 7.9 9 6.7 9S4.4 8 4.4 6.7s1-2.3 2.3-2.3S9 5.4 9 6.7zm16.3 21c-1.3 0-2.3-1-2.3-2.3s1-2.3 2.3-2.3 2.3 1 2.3 2.3-1 2.3-2.3 2.3zm2.4-21c0 1.3-1 2.3-2.3 2.3S23 7.9 23 6.7s1-2.3 2.3-2.3 2.4 1 2.4 2.3zM6.7 23C8 23 9 24 9 25.3s-1 2.3-2.3 2.3-2.3-1-2.3-2.3 1-2.3 2.3-2.3z"></path>
+          </g>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <main>
-    <h1 class=title>Studio | studio.sakupi01.com</h1>
+    <div class="post-list">
+      <h1>Studio</h1>
+    </div>
     <article>
       <section class=stack>
         <h2 id=showcases><a href=#showcases>Showcases per venue</a></h2>
