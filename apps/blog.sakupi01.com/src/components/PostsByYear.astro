@@ -1,0 +1,77 @@
+---
+import BlogPostCard from "./BlogPostCard.astro";
+
+interface Post {
+  url: string;
+  title: string;
+  date: string;
+  excerpt?: string;
+}
+
+interface Props {
+  /** Newest first; consecutive posts of one year form a group. */
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+
+const groups: { year: number; posts: Post[] }[] = [];
+for (const post of posts) {
+  // Date-only strings parse as UTC midnight.
+  const year = new Date(post.date).getUTCFullYear();
+  const last = groups.at(-1);
+  if (last?.year === year) {
+    last.posts.push(post);
+  } else {
+    groups.push({ year, posts: [post] });
+  }
+}
+---
+
+<div class="posts-by-year">
+  {
+    groups.map((group) => (
+      <section aria-label={`Posts from ${group.year}`}>
+        <h2 class="year">{group.year}</h2>
+        <ul class="stack">
+          {group.posts.map((post) => (
+            <BlogPostCard {...post} showYear={false} />
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .posts-by-year {
+    display: grid;
+    gap: var(--s-space-gap-lg);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The year, then a rule to the inline end. */
+  .year {
+    align-items: center;
+    color: var(--s-color-text-secondary);
+    display: flex;
+    flex-wrap: nowrap;
+    font-size: var(--s-font-size-base);
+    gap: var(--s-space-gap-xs);
+    margin-block: 0 var(--s-space-gap-sm);
+
+    &::after {
+      border-block-start: var(--s-border-width-thin) solid
+        var(--s-color-border-default);
+      content: "";
+      flex: 1;
+    }
+  }
+
+  .stack {
+    --stack-gutter: var(--s-space-gutter-sm);
+
+    margin: 0;
+    padding: 0;
+  }
+</style>

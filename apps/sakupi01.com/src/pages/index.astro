@@ -1,47 +1,52 @@
 ---
+import RecentPosts from "../components/RecentPosts.astro";
+import SakuraBanner from "../components/SakuraBanner.astro";
 import SlidesFeed from "../components/SlidesFeed.astro";
-import Title from "@sakupi01/layout/components/Title.astro";
 import SocialLinks from "@sakupi01/layout/components/SocialLinks.astro";
 import { origins } from "@sakupi01/layout";
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout url="/">
-  <div class="stack stack--gutter-xl">
-    <div class="stack">
-      <Title title="Hi I'm saku !" />
-      <p>and I'm ...</p>
-    </div>
+<Layout url="/" variant="home">
+  <SakuraBanner slot="banner" />
+  <div slot="identity" class="identity">
+    <h1>@sakupi01</h1>
+    <p>and I'm ...</p>
+  </div>
 
-    <section class="stack">
+  <div class="home">
+    <section class="home-section">
       <h2>On The Web</h2>
-      <SocialLinks />
+      <div class="home-section__body">
+        <SocialLinks />
+      </div>
     </section>
 
     <hr />
 
-    <section class="stack">
+    <section class="home-section">
       <h2>On The Blog</h2>
-      <iframe
-        class="blog-embed"
-        src={`${import.meta.env.PUBLIC_BLOG}recents`}
-        allowfullscreen
-        allow="clipboard-write; encrypted-media; picture-in-picture"
-        loading="lazy"
-        sandbox="allow-same-origin allow-top-navigation-by-user-activation"
-      ></iframe>
-      <a href={`${origins.blog}/`} class="link-more"> Other posts → </a>
+      <div class="home-section__body">
+        <RecentPosts />
+        <a href={`${origins.blog}/`} class="link-more"> Other posts → </a>
+      </div>
     </section>
 
     <hr />
 
-    <section class="stack">
+    <section class="home-section">
       <h2>At Conferences & Events</h2>
-      <SlidesFeed />
-      <a href={`${origins.slides}/`} class="link-more">More on talks → </a>
+      <div class="home-section__body">
+        <div class="slides"><SlidesFeed /></div>
+        <a href={`${origins.slides}/`} class="link-more">More on talks → </a>
+      </div>
+    </section>
 
-      <div class="box stack stack--gutter-sm">
-        <h3>Upcoming Event...</h3>
+    <hr />
+
+    <section class="home-section">
+      <h2>Upcoming Event...</h2>
+      <div class="home-section__body">
         <p>Google I/O Extended Tokyo 2026, Tokyo, Offline, 2026/07/11(Sun)</p>
         <a
           class="link-more"
@@ -55,20 +60,25 @@ import Layout from "../layouts/Layout.astro";
 
     <hr />
 
-    <div class="switcher">
-      <section class="stack">
-        <h2>On Podcasts</h2>
+    <section class="home-section">
+      <h2>On Podcasts</h2>
+      <div class="home-section__body">
         <iframe
           class="spotify-embed"
+          title="Podcast playlist on Spotify"
           src="https://open.spotify.com/embed/playlist/319B0cGovsoQP55KmEDHsB?utm_source=generator"
-          height="400"
+          height="152"
           allowfullscreen=""
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
           loading="lazy"></iframe>
-      </section>
+      </div>
+    </section>
 
-      <section class="stack">
-        <h2>etc, etc...</h2>
+    <hr />
+
+    <section class="home-section">
+      <h2>etc, etc...</h2>
+      <div class="home-section__body">
         <ul class="link-list">
           <li>
             <a href={`${origins.blog}/`}>📝 What I'm Writing.</a>
@@ -91,26 +101,85 @@ import Layout from "../layouts/Layout.astro";
             </a>
           </li>
         </ul>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </Layout>
 
 <style>
+  .identity {
+    h1 {
+      font-size: var(--s-font-size-6xl);
+      line-height: var(--s-line-height-tight);
+      margin: 0;
+    }
+
+    p {
+      color: var(--s-color-text-secondary);
+      font-size: var(--s-font-size-lg);
+      font-style: italic;
+      margin-block: var(--s-space-gutter-2xs) 0;
+    }
+  }
+
+  .home {
+    container: home / inline-size;
+  }
+
+  /* Label column and content column; stacked when the page is narrow. */
+  .home-section {
+    display: grid;
+    gap: var(--s-space-gap-sm);
+    grid-template-columns: minmax(0, 1fr);
+
+    h2 {
+      font-size: var(--s-font-size-xl);
+      margin: 0;
+    }
+  }
+
+  .home-section__body {
+    display: grid;
+    gap: var(--s-space-gap-sm);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The carousel places its scroll buttons outside its own inline edges.
+     Keep them inside this box so they cannot widen the document; the inline
+     padding leaves them room once the column is wide enough to spare it. */
+  .slides {
+    /* `overflow-inline` is not supported in Chromium or WebKit. */
+    /* stylelint-disable-next-line logical-css/require-logical-properties */
+    overflow-x: clip;
+    position: relative;
+  }
+
+  @container home (width >= 44em) {
+    .slides {
+      padding-inline: var(--s-space-layout-xl);
+    }
+  }
+
+  /* The shared prose rule centres short paragraphs in a wide column and gives
+     them block margins the grid gap already provides. */
+  .home-section__body p {
+    margin: 0;
+  }
+
+  /* Start the list at the same inline edge as the other sections. */
+  .link-list {
+    margin: 0;
+    padding: 0;
+  }
+
+  @container home (width >= 34em) {
+    .home-section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    }
+  }
+
   iframe {
     content-visibility: auto;
-  }
-
-  .blog-embed {
-    block-size: 70svb;
-    inline-size: 100%;
-  }
-
-  @supports (frame-sizing: content-height) {
-    .blog-embed {
-      block-size: auto;
-      frame-sizing: content-height;
-    }
   }
 
   .spotify-embed {
@@ -122,18 +191,11 @@ import Layout from "../layouts/Layout.astro";
     display: inline-block;
     font-style: italic;
     inline-size: fit-content;
-    margin-block-start: var(--s-space-gutter-sm);
   }
 
   .link-list li {
     display: block;
     margin-block-end: var(--s-space-gutter-2xs);
-  }
-
-  .switcher {
-    --threshold: calc(
-      var(--base-site-max-width) / 2 - var(--s-space-gutter-lg)
-    );
-    --space: var(--s-space-gutter-lg);
+    margin-inline: 0;
   }
 </style>

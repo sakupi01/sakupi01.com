@@ -106,7 +106,7 @@
 
     & .sound-wave {
       opacity: 1;
-      stroke: var(--s-color-primary);
+      stroke: var(--s-color-link-hover);
       stroke-width: 1.5;
       transform-origin: center left;
       transition: var(--wave-transition);
@@ -118,7 +118,7 @@
 
     & .mute-line {
       opacity: 0;
-      stroke: var(--s-color-primary);
+      stroke: var(--s-color-link-hover);
       stroke-width: 1.5;
       transform: scale(0);
       transform-origin: center;
@@ -138,7 +138,7 @@
     & .ripple {
       fill: none;
       opacity: 0;
-      stroke: var(--s-color-primary);
+      stroke: var(--s-color-link-hover);
       stroke-width: 1;
       transform-origin: center;
     }
@@ -209,9 +209,13 @@
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  // Runs again after a client-side navigation, for a header that replaced
+  // the one already set up; before the new page renders, so that the button
+  // starts in its stored state.
+  const setup = (): void => {
     const soundToggle = document.getElementById("soundToggle");
-    if (!soundToggle) return;
+    if (!soundToggle || soundToggle.dataset.soundToggle === "ready") return;
+    soundToggle.dataset.soundToggle = "ready";
 
     const MOBILE_QUERY = "(max-width: 768px)";
     const STORAGE_KEY = "soundEnabled";
@@ -261,5 +265,8 @@
 
       setSoundState(willBeOn);
     });
-  });
+  };
+
+  setup();
+  document.addEventListener("astro:after-swap", setup);
 </script>

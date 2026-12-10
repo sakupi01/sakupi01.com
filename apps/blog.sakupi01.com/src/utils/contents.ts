@@ -16,7 +16,10 @@ export const zennArticles = async () => {
       id: entry.path,
       data: {
         title: entry.title,
-        date: new Date(entry.published_at),
+        // Zenn sends a JST timestamp. In-house posts are dated by a UTC
+        // midnight of their JST day, and every list formats in UTC, so keep
+        // only the day here too.
+        date: new Date(entry.published_at.slice(0, 10)),
         excerpt: "Blog written on Zenn",
         tags: "zenn",
         category: "dev",

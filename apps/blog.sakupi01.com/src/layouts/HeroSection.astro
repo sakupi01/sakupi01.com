@@ -32,16 +32,13 @@ const { title, image, date, update, excerpt } = Astro.props;
   }
 
   .dates {
+    color: var(--s-color-text-secondary);
     display: grid;
+    font-size: var(--s-font-size-xs);
     gap: var(--s-space-gap-sm);
     grid-template-columns: auto auto 1fr;
     grid-template-rows: 1fr;
     margin-block-end: var(--s-space-gutter-sm);
-
-    .published {
-      color: var(--s-color-text-primary);
-      font-weight: var(--s-font-weight-normal);
-    }
   }
 
   .excerpt {

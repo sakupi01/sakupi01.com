@@ -18,16 +18,13 @@ body {
     ----------------------------------------------------------------------------
     */
   hr {
-    background-image: var(--image-hr);
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    block-size: 12px;
+    /* A leafy sprig in the main color; the image only gives the shape. */
+    aspect-ratio: 120 / 44;
+    background-color: var(--s-color-accent);
     border: 0;
-    inline-size: 20cqi;
-    margin: 7cqb auto;
-    max-inline-size: var(--s-container-xs);
-    opacity: 0.5;
+    inline-size: min(100%, 7.5rem);
+    margin: var(--s-space-gap-xl) auto;
+    mask: var(--image-hr) center / contain no-repeat;
   }
 
   /*
@@ -35,17 +32,41 @@ body {
     Links
     ----------------------------------------------------------------------------
     */
-  a:not(:where(h1, h2, h3, h4, h5, h6, .logo, nav, .carousel) a) {
-    border-block-end: var(--s-border-width-thin) solid
-      color-mix(in oklab, currentColor, white 50%);
-    padding: 0.02em 0.1rem;
-    transition: all var(--s-duration-fast) linear;
+  /* A gold rule that grows from the inline start on hover. Links in running
+     content get it by default; links the selector skips (in headings and
+     navs) opt in with .link-rule, and .link-rule--drawn keeps it drawn. */
+  a:not(:where(h1, h2, h3, h4, h5, h6, nav, .carousel) a),
+  .link-rule {
+    background-image: linear-gradient(
+      var(--s-color-accent),
+      var(--s-color-accent)
+    );
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0% var(--s-divider-width-base);
+    transition:
+      background-size var(--s-duration-slow) ease,
+      color var(--s-duration-fast) linear;
 
     @media (hover: hover) {
       &:hover {
-        border-block-end: var(--s-border-width-thin) solid var(--s-color-link);
+        background-size: 100% var(--s-divider-width-base);
+        color: var(--s-color-link-hover);
       }
     }
+  }
+
+  .link-rule--drawn {
+    background-size: 100% var(--s-divider-width-base);
+  }
+
+  /* Links inside running text stay findable without hovering. */
+  :where(p, li:not([class]), dd, td, figcaption, blockquote)
+    > a:not(:where(nav) a) {
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--s-divider-width-thin);
+    text-underline-offset: 0.2em;
   }
 
   /*
@@ -61,8 +82,8 @@ body {
     background-size: auto min(6em, 80%);
     border-inline-start: var(--s-border-width-base) solid var(--s-color-primary);
     container: blockquote / inline-size;
-    font: italic bold var(--s-font-size-base) / var(--s-line-height-base)
-      var(--s-font-family-serif);
+    font: italic var(--s-font-weight-medium) var(--s-font-size-base) /
+      var(--s-line-height-base) var(--s-font-family-serif);
     inline-size: 95cqi;
     letter-spacing: 0.05em;
     margin: var(--s-space-gutter-md) auto;
@@ -90,7 +111,7 @@ body {
   }
 
   :where(summary, .tag, .dates, .excerpt, .blog-post-card) {
-    font: normal 400 100% var(--s-font-family-serif);
+    font: normal var(--s-font-weight-normal) 100% var(--s-font-family-serif);
   }
 
   .title {
@@ -188,21 +209,8 @@ body {
     ----------------------------------------------------------------------------
 */
 code {
-  /* stylelint-disable-next-line custom/token-scope */
-  --code-color: var(--p-color-lavender-500);
+  --code-color: var(--s-color-accent-muted);
 
   color: var(--code-color);
   padding: 0.1em 0.25em;
-}
-
-/*
-    ----------------------------------------------------------------------------
-    Header
-    ----------------------------------------------------------------------------
-*/
-header {
-  display: grid;
-  grid-template-columns: auto var(--s-space-gap-xl) 1fr;
-  grid-template-rows: 1fr;
-  margin-block: var(--s-space-gutter-sm);
 }

@@ -98,50 +98,74 @@ const shareUrl = housePostUrl(slug);
 </Layout>
 
 <script>
-  const article = document.querySelector("article");
-  if (article) {
-    const images = Array.from(article.querySelectorAll("img")).filter(
-      (img) => !img.closest("a")
-    );
+  // Runs for each article a client-side navigation brings in.
+  const setupLightbox = (): void => {
+    const article = document.querySelector("article");
+    if (article && article.dataset.lightbox !== "ready") {
+      article.dataset.lightbox = "ready";
+      const images = Array.from(article.querySelectorAll("img")).filter(
+        (img) => !img.closest("a")
+      );
 
-    if (images.length > 0) {
-      const dialog = document.createElement("dialog");
-      dialog.className = "image-lightbox";
-      dialog.setAttribute("aria-label", "Enlarged image");
-      dialog.setAttribute("closedby", "any");
+      if (images.length > 0) {
+        const dialog = document.createElement("dialog");
+        dialog.className = "image-lightbox";
+        dialog.setAttribute("aria-label", "Enlarged image");
+        dialog.setAttribute("closedby", "any");
 
-      const dialogImg = document.createElement("img");
-      dialogImg.alt = "";
-      dialog.appendChild(dialogImg);
-      document.body.appendChild(dialog);
+        const dialogImg = document.createElement("img");
+        dialogImg.alt = "";
+        dialog.appendChild(dialogImg);
+        document.body.appendChild(dialog);
 
-      // Fallback light-dismiss for browsers without `closedby="any"`
-      dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-      });
-
-      for (const img of images) {
-        img.tabIndex = 0;
-        img.setAttribute("role", "button");
-        img.style.cursor = "zoom-in";
-
-        const open = () => {
-          dialogImg.src = img.currentSrc || img.src;
-          if (img.srcset) dialogImg.srcset = img.srcset;
-          dialogImg.alt = img.alt;
-          dialog.showModal();
-        };
-
-        img.addEventListener("click", open);
-        img.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            open();
-          }
+        // Fallback light-dismiss for browsers without `closedby="any"`
+        dialog.addEventListener("click", (event) => {
+          if (event.target === dialog) dialog.close();
         });
+
+        for (const img of images) {
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.style.cursor = "zoom-in";
+
+          const open = () => {
+            dialogImg.src = img.currentSrc || img.src;
+            if (img.srcset) dialogImg.srcset = img.srcset;
+            dialogImg.alt = img.alt;
+            dialog.showModal();
+          };
+
+          img.addEventListener("click", open);
+          img.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              open();
+            }
+          });
+        }
       }
     }
+  };
+
+  setupLightbox();
+  document.addEventListener("astro:page-load", setupLightbox);
+
+  // The client router runs an embed script once per visit, on the first
+  // article that has it, so later articles ask the loaded library to look
+  // at the page again. Running the script again instead would make every
+  // such navigation wait for a third party, and Bluesky's script cannot run
+  // twice.
+  interface EmbedLibraries {
+    __CPEmbed?: () => void;
+    twttr?: { widgets?: { load?: () => void } };
+    bluesky?: { scan?: () => void };
   }
+  document.addEventListener("astro:page-load", () => {
+    const libraries = window as Window & EmbedLibraries;
+    libraries.__CPEmbed?.();
+    libraries.twttr?.widgets?.load?.();
+    libraries.bluesky?.scan?.();
+  });
 </script>
 
 <style>
@@ -167,7 +191,6 @@ const shareUrl = housePostUrl(slug);
   }
 
   .tags {
-    /* stylelint-disable-next-line custom/token-scope */
-    color: var(--p-color-lavender-500);
+    color: var(--s-color-accent-muted);
   }
 </style>

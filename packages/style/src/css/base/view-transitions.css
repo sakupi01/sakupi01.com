@@ -2,11 +2,11 @@
 ----------------------------------------------------------------------------
 Cross-document View Transitions.
 
-Native MPA view transitions: every same-origin navigation cross-fades
-instead of hard-cutting, which removes the "white flash" between pages.
-This is intentionally NOT Astro's <ClientRouter /> (SPA routing): the
-existing inline scripts (theme toggle, sound toggle, nav) rely on a fresh
-per-document execution model, which full-page navigation preserves.
+Navigations the client router does not handle (another origin's pages
+that link here, links marked `data-astro-reload`, browsers where the router
+falls back to a full load) cross-fade instead of hard-cutting. Same-origin
+navigations go through Astro's <ClientRouter /> (see Head.astro), which
+runs its own same-document transition.
 
 Disabled when the visitor prefers reduced motion.
 See: https://developer.mozilla.org/en-US/docs/Web/CSS/@view-transition

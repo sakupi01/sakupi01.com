@@ -11,7 +11,8 @@
     "./index.css": "./src/css/index.css",
     "./layer.css": "./src/css/layer.css",
     "./sakupi01.com.css": "./src/sakupi01.com/index.css",
-    "./sakupi01.com.markdown.css": "./src/sakupi01.com/markdown.css"
+    "./sakupi01.com.markdown.css": "./src/sakupi01.com/markdown.css",
+    "./sakupi01.com.sage.css": "./src/sakupi01.com/themes/sage/semantic.css"
   },
   "type": "module",
   "scripts": {

@@ -94,7 +94,9 @@ const NAV_SECTIONS: { heading: string; links: FooterLink[] }[] = [
   <address>
     <span>© {date.getFullYear()} Built with 🌸❤️ by saku</span>
     <span class="divider" aria-hidden="true">|</span>
-    <a aria-label="Email saku" href={emailHref}>Get in touch</a>
+    <a aria-label="Get in touch with saku by email" href={emailHref}
+      >Get in touch</a
+    >
   </address>
 </footer>
 
@@ -102,8 +104,8 @@ const NAV_SECTIONS: { heading: string; links: FooterLink[] }[] = [
   footer {
     --anchor-name: --footer-anchor;
 
-    border-block-start: var(--s-border-width-base) solid
-      var(--s-color-border-default);
+    border-block-start: var(--s-divider-width-thin) solid
+      var(--s-color-border-accent);
     container: footer / inline-size;
     font-family: var(--s-font-family-base);
     font-size: var(--s-font-size-xs);
@@ -132,8 +134,8 @@ const NAV_SECTIONS: { heading: string; links: FooterLink[] }[] = [
       );
     }
 
-    border-block-end: var(--s-border-width-base) solid
-      var(--s-color-border-default);
+    border-block-end: var(--s-divider-width-thin) solid
+      var(--s-color-border-accent);
     column-gap: var(--s-space-layout-xl);
     columns: 24ch;
     margin: 0;
@@ -169,6 +171,7 @@ const NAV_SECTIONS: { heading: string; links: FooterLink[] }[] = [
     color: var(--s-color-text-primary);
     font-size: var(--s-font-size-xs);
     font-weight: var(--s-font-weight-semibold);
+    letter-spacing: 0.08em;
     line-height: var(--s-line-height-h6);
     margin: 0;
     margin-block-end: var(--s-space-gutter-2xs);
@@ -224,6 +227,7 @@ const NAV_SECTIONS: { heading: string; links: FooterLink[] }[] = [
       Address / copyright bar
       ───────────────────────────────────────────────────────────── */
   address {
+    color: var(--s-color-text-secondary);
     font-family: var(--s-font-family-serif);
     padding: var(--s-space-layout-lg);
     text-align: center;

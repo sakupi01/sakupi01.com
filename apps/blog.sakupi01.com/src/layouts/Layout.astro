@@ -1,6 +1,7 @@
 ---
 import "@sakupi01/style";
 import "@sakupi01/style/sakupi01.com.css";
+import "@sakupi01/style/sakupi01.com.sage.css";
 import Layout from "@sakupi01/layout/components/Layout.astro";
 import Navigation from "@sakupi01/layout/components/Navigation.astro";
 import StructuredData from "../components/StructuredData.astro";
@@ -31,7 +32,7 @@ const {
   site={site}
   pageTitle={pageTitle}
   description={description}
-  logoHref={import.meta.env.PUBLIC_HOME}
+  homeHref={import.meta.env.PUBLIC_HOME}
   type={type}
 >
   <Navigation slot="navigation" />
@@ -44,6 +45,28 @@ const {
     />
   </Fragment>
   <Fragment slot="head-scripts">
+    <!-- For comparing palettes: `?palette=sage` shows this tab in the
+         sage palette, `?palette=parchment` returns it to the default. The
+         choice lasts for the tab, and is put back after each client-side
+         navigation, which replaces the root element's attributes. -->
+    <script is:inline>
+      {
+        const KEY = "palette";
+        const asked = new URLSearchParams(location.search).get(KEY);
+        if (asked === "parchment" || asked === "sage") {
+          sessionStorage.setItem(KEY, asked);
+        }
+        const applyPalette = () => {
+          if (sessionStorage.getItem(KEY) === "sage") {
+            document.documentElement.dataset.palette = "sage";
+          } else {
+            delete document.documentElement.dataset.palette;
+          }
+        };
+        applyPalette();
+        document.addEventListener("astro:after-swap", applyPalette);
+      }
+    </script>
     <!-- External Scripts -->
     <script is:inline src="/_scripts/2025-ad-calendar.js"></script>
     <script is:inline src="/_scripts/cascade-accordion.js"></script>
@@ -51,33 +74,6 @@ const {
       is:inline
       src="https://cdn.jsdelivr.net/npm/baseline-status@latest/baseline-status.min.js"
       type="module"></script>
-    <!-- Locale-aware dates (progressive enhancement). The server renders
-         dates in English to match the site's English UI; for non-English
-         readers we reformat <time> to their own locale. Re-runs on every
-         navigation because cross-document view transitions keep full loads. -->
-    <script is:inline>
-      (() => {
-        const lang = navigator.language || "en";
-        if (lang.toLowerCase().startsWith("en")) return;
-        const fmt = new Intl.DateTimeFormat(lang, {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          timeZone: "UTC",
-        });
-        const localize = () => {
-          for (const el of document.querySelectorAll("time[datetime]")) {
-            const d = new Date(el.getAttribute("datetime"));
-            if (!Number.isNaN(d.getTime())) el.textContent = fmt.format(d);
-          }
-        };
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", localize);
-        } else {
-          localize();
-        }
-      })();
-    </script>
   </Fragment>
   <slot />
 </Layout>

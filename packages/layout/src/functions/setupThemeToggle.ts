@@ -45,28 +45,40 @@ export const initializeTheme = (): void => {
   }
 };
 
+let systemThemeWatched = false;
+
 /**
- * Sets up the theme toggle functionality
+ * Sets up the theme toggle functionality. Safe to call again after a
+ * client-side navigation: it applies the theme to the new page and binds a
+ * toggle button that has not been bound yet.
  */
 export const setupThemeToggle = (): void => {
   // Initialize theme
   initializeTheme();
 
-  // Create audio elements for theme toggle sounds
-  const lightToAudio = new Audio("/sounds/light-dark-toggle.mp3");
-  const darkToAudio = new Audio("/sounds/light-dark-toggle.mp3");
-
-  // Set default properties for audio elements
-  for (const audio of [lightToAudio, darkToAudio]) {
-    audio.volume = 0.4;
-    audio.preload = "auto";
+  // Listen for system theme changes
+  if (!systemThemeWatched) {
+    systemThemeWatched = true;
+    window
+      .matchMedia("(prefers-color-scheme: dark)")
+      .addEventListener("change", (e) => {
+        if (!localStorage.getItem("theme")) {
+          setTheme(e.matches ? "dark" : "light");
+        }
+      });
   }
 
   // Get theme toggle button
   const themeToggle = document.getElementById("themeToggle");
+  if (!themeToggle || themeToggle.dataset.themeToggle === "ready") return;
+  themeToggle.dataset.themeToggle = "ready";
+
+  const toggleAudio = new Audio("/sounds/light-dark-toggle.mp3");
+  toggleAudio.volume = 0.4;
+  toggleAudio.preload = "auto";
 
   // Toggle theme when button is clicked
-  themeToggle?.addEventListener("click", () => {
+  themeToggle.addEventListener("click", () => {
     const currentTheme = document.documentElement.classList.contains("dark")
       ? "dark"
       : "light";
@@ -75,19 +87,11 @@ export const setupThemeToggle = (): void => {
     const soundEnabled = localStorage.getItem("soundEnabled") !== "false";
 
     if (soundEnabled) {
-      const audio = newTheme === "light" ? lightToAudio : darkToAudio;
-      audio.play().catch((e) => console.warn("Audio playback failed:", e));
+      toggleAudio
+        .play()
+        .catch((e) => console.warn("Audio playback failed:", e));
     }
 
     setTheme(newTheme);
   });
-
-  // Listen for system theme changes
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", (e) => {
-      if (!localStorage.getItem("theme")) {
-        setTheme(e.matches ? "dark" : "light");
-      }
-    });
 };

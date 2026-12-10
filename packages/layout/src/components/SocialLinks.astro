@@ -16,10 +16,17 @@ import { socialLinks } from "../data/profile";
 
 <style>
   .sns {
-    display: grid;
+    display: flex;
+    flex-wrap: wrap;
     font-family: var(--s-font-family-serif);
-    gap: var(--s-space-gap-xs);
-    grid-auto-columns: max-content;
-    grid-auto-flow: column;
+    gap: var(--s-space-gap-3xs) var(--s-space-gap-xs);
+    margin: 0;
+    padding: 0;
+
+    /* The shared prose rule gives bare list items auto inline margins. */
+    li {
+      display: block;
+      margin-inline: 0;
+    }
   }
 </style>

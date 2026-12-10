@@ -10,9 +10,14 @@ interface Props {
   pageTitle?: string;
   description?: string;
   url: string;
+  variant?: "home" | "page";
 }
 
-const { pageTitle = "Home", description = profile.description } = Astro.props;
+const {
+  pageTitle = "Home",
+  description = profile.description,
+  variant = "page",
+} = Astro.props;
 
 // Speculation Rules: prefetch the (same-site, cross-origin) blog on
 // likely-navigation signals. Same-origin documents are already handled by the
@@ -39,13 +44,20 @@ const speculationRules = {
 };
 ---
 
-<Layout site={site} pageTitle={pageTitle} description={description}>
+<Layout
+  site={site}
+  pageTitle={pageTitle}
+  description={description}
+  variant={variant}
+>
   <script
     slot="head-extra"
     type="speculationrules"
     is:inline
     set:html={JSON.stringify(speculationRules)}
   />
+  <slot name="banner" slot="banner" />
+  <slot name="identity" slot="identity" />
   <Navigation slot="navigation" />
   <slot />
 </Layout>

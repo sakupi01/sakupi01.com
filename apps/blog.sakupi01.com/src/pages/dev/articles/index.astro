@@ -1,6 +1,6 @@
 ---
-import BlogPostCard from "../../../components/BlogPostCard.astro";
-import Title from "@sakupi01/layout/components/Title.astro";
+import PostsByYear from "../../../components/PostsByYear.astro";
+import PostList from "../../../components/PostList.astro";
 import Layout from "../../../layouts/Layout.astro";
 import { allTechPosts } from "../../../utils/contents";
 import { postUrl } from "../../../utils/postUrl";
@@ -11,25 +11,14 @@ import { postUrl } from "../../../utils/postUrl";
   description="Tech Articles Archive"
   url="/dev/"
 >
-  <Title title="Tech Articles Archive ..." />
-  <ul class="stack">
-    {
-      allTechPosts.map((post) => {
-        return (
-          <BlogPostCard
-            url={postUrl(post)}
-            title={post.data.title}
-            date={post.data.date}
-            excerpt={post.data.excerpt}
-          />
-        );
-      })
-    }
-  </ul>
+  <PostList heading="Dev" current="dev">
+    <PostsByYear
+      posts={allTechPosts.map((post) => ({
+        url: postUrl(post),
+        title: post.data.title,
+        date: post.data.date,
+        excerpt: post.data.excerpt,
+      }))}
+    />
+  </PostList>
 </Layout>
-
-<style>
-  .stack {
-    --stack-gutter: var(--s-space-gutter-xl);
-  }
-</style>
