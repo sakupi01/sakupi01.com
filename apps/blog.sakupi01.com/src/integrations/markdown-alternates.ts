@@ -105,7 +105,7 @@ function linkCard(node: Element): Element {
 
 function postCard(node: Element): Element {
   const link = find(node, (el) => el.tagName === "a");
-  const title = cleanText(find(node, (el) => el.tagName === "h2"));
+  const title = cleanText(find(node, (el) => el.tagName === "h3"));
   const date = attribute(
     find(node, (el) => el.tagName === "time"),
     "dateTime"
@@ -168,6 +168,10 @@ function prepare(main: Element, base: URL): void {
       hasClass(node, "article-toc") ||
       hasClass(node, "article-meta") ||
       hasClass(node, "dates") ||
+      // The category links of a list page are navigation, not posts.
+      (node.tagName === "nav" &&
+        isElement(parent) &&
+        hasClass(parent, "post-list")) ||
       "dataFootnoteBackref" in node.properties ||
       // The collapsed table of contents repeats the headings that follow it.
       (node.tagName === "h2" && node.properties.id === "table-of-contents") ||

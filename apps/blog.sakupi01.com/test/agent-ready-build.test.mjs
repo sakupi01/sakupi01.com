@@ -118,7 +118,7 @@ test("navigation and post links are well-formed whatever the build variables loo
   for (const path of ["index.html", "dev/index.html"]) {
     const html = await readDist(path);
     const links = [
-      ...html.matchAll(/<a href="([^"]+)" class="link-rule"/g),
+      ...html.matchAll(/<h3[^>]*>\s*<a href="([^"]+)" class="link-rule"/g),
     ].map((match) => match[1]);
     const housePosts = links.filter((link) => !link.includes("zenn.dev"));
 

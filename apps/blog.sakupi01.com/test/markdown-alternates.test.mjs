@@ -159,12 +159,11 @@ test("a post card becomes a list item with a titled link", async () => {
   const markdown = await body(`
     <ul class="stack">
       <li class="blog-post-card">
-        <a href="https://blog.sakupi01.com/dev/articles/one/" class="title-container">
-          <p class="published">Published on <time datetime="2026-01-02">Jan 2</time></p>
-          <h2>Post one</h2>
-        </a>
+        <h3>
+          <a href="https://blog.sakupi01.com/dev/articles/one/" class="link-rule">Post one</a>
+        </h3>
+        <time class="published" datetime="2026-01-02">Jan 2</time>
         <p class="excerpt">About one.</p>
-        <div><a href="https://blog.sakupi01.com/dev/articles/one/">Read more...</a></div>
       </li>
     </ul>
   `);
