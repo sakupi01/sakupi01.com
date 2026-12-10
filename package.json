@@ -15,7 +15,6 @@
   "scripts": {
     "build": "turbo build",
     "build:ui": "turbo build:ui",
-    "build:publish": "turbo build:publish",
     "dev": "turbo dev",
     "start": "turbo start",
     "clean": "turbo clean",

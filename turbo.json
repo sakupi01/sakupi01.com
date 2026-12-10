@@ -33,7 +33,6 @@
     "fix:lint": {},
     "storybook": {},
     "build:ui": {},
-    "build:publish": {},
     "dev": {
       "cache": false,
       "persistent": true
