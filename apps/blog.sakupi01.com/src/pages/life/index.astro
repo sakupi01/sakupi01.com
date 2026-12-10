@@ -5,11 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import { allLifePosts, toPostRow } from "../../utils/contents";
 ---
 
-<Layout
-  pageTitle="Life Blog Archive"
-  description="Life Blog Archive"
-  url="/life/"
->
+<Layout pageTitle="Life Blog Archive" description="Life Blog Archive">
   <PostList heading="Life" current="life">
     <PostsByYear posts={allLifePosts.map(toPostRow)} />
   </PostList>

@@ -7,7 +7,6 @@ export interface Props {
   site: SiteConfig;
   title?: string;
   description?: string;
-  ogImage?: string;
   type?: "website" | "article";
 }
 
@@ -15,12 +14,12 @@ const {
   site,
   title = site.title,
   description = site.description,
-  ogImage = `${site.url}${site.ogImage}`,
   type = "website",
 } = Astro.props;
 
 const pageTitle = title === site.title ? title : `${title} | ${site.title}`;
 const canonicalURL = new URL(Astro.url.pathname, site.url);
+const ogImage = `${site.url}${site.ogImage}`;
 
 // Prefetch same-origin documents on likely-navigation signals (hover or
 // pointerdown). Prefetch, not prerender: a prerender would run the target
