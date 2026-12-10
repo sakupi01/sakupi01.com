@@ -1,5 +1,4 @@
 ---
-import SoundIcon from "./SoundIcon.astro";
 import ThemeIcon from "./ThemeIcon.astro";
 
 interface Props {
@@ -30,7 +29,6 @@ const { variant = "page", homeHref = "/" } = Astro.props;
   <div class="right">
     <slot name="navigation" />
     <ThemeIcon />
-    <SoundIcon />
   </div>
 </header>
 
@@ -81,7 +79,7 @@ const { variant = "page", homeHref = "/" } = Astro.props;
       display: grid;
       gap: var(--s-space-gap-xs);
       grid-column: 2;
-      grid-template-columns: 1fr repeat(2, auto);
+      grid-template-columns: 1fr auto;
     }
 
     .home-link {

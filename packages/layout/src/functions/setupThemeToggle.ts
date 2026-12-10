@@ -50,24 +50,12 @@ export const setupThemeToggle = (): void => {
   if (!themeToggle || themeToggle.dataset.themeToggle === "ready") return;
   themeToggle.dataset.themeToggle = "ready";
 
-  const toggleAudio = new Audio("/sounds/light-dark-toggle.mp3");
-  toggleAudio.volume = 0.4;
-  toggleAudio.preload = "auto";
-
   // Toggle theme when button is clicked
   themeToggle.addEventListener("click", () => {
     const currentTheme = document.documentElement.classList.contains("dark")
       ? "dark"
       : "light";
     const newTheme = currentTheme === "dark" ? "light" : "dark";
-
-    const soundEnabled = localStorage.getItem("soundEnabled") !== "false";
-
-    if (soundEnabled) {
-      toggleAudio
-        .play()
-        .catch((e) => console.warn("Audio playback failed:", e));
-    }
 
     setTheme(newTheme);
   });
