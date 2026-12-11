@@ -14,6 +14,14 @@ const EXCLUDED_SELECTOR = ".sakura-banner, [data-no-petals]";
 const CANVAS_SELECTOR = "canvas[data-petal-hover]";
 const SOURCE_SELECTOR = "[data-petal-source]";
 const PERCHES = ":is(h1, p, a)";
+// Chrome draws a canvas created with this hint in main memory, not on the
+// GPU. The overlay is never read; the hint is there because Chrome paints a
+// GPU canvas white, with a broken-canvas icon, while its context is lost, and
+// the overlay covers the whole viewport. Its few small rectangles cost little
+// to draw without the GPU.
+const OVERLAY_CONTEXT: CanvasRenderingContext2DSettings = {
+  willReadFrequently: true,
+};
 
 // From the banner's petal, blossom and cloud ramps. The palest tones vanish
 // against the light parchment background, so only the deeper ones are used.
@@ -550,7 +558,7 @@ export function setupPetalHover(): void {
   const firstCanvas =
     document.querySelector<HTMLCanvasElement>(CANVAS_SELECTOR);
   if (!firstCanvas || firstCanvas.dataset.petalHover === "ready") return;
-  const firstContext = firstCanvas.getContext("2d");
+  const firstContext = firstCanvas.getContext("2d", OVERLAY_CONTEXT);
   if (!firstContext) return;
   firstCanvas.dataset.petalHover = "ready";
   // Replaced when a navigation brings a new overlay; see `astro:page-load`.
@@ -695,7 +703,9 @@ export function setupPetalHover(): void {
     // after that one brings a new canvas.
     const overlay = document.querySelector<HTMLCanvasElement>(CANVAS_SELECTOR);
     const overlayContext =
-      overlay && overlay !== canvas ? overlay.getContext("2d") : null;
+      overlay && overlay !== canvas
+        ? overlay.getContext("2d", OVERLAY_CONTEXT)
+        : null;
     if (overlay && overlayContext) {
       overlay.dataset.petalHover = "ready";
       canvas = overlay;

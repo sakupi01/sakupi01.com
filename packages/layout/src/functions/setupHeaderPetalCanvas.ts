@@ -127,6 +127,12 @@ export function mountHeaderCanvas(paint: LayerPainter): HeaderCanvas | null {
   const canvas = document.createElement("canvas") as DrawableCanvas;
   const context = canvas.getContext("2d") as DrawableContext | null;
   if (!context) return null;
+  // The header's pixels are read from a copy on this second canvas. Chrome
+  // moves a canvas off the GPU the second time `getImageData` reads it, and
+  // on Android every 2D canvas on the page has been reported to lose its
+  // context when that happens to a drawable canvas.
+  const reader = document.createElement("canvas");
+  const readerContext = reader.getContext("2d", { willReadFrequently: true });
 
   canvas.className = CANVAS_CLASS;
   canvas.setAttribute("content", "drawable");
@@ -151,7 +157,7 @@ export function mountHeaderCanvas(paint: LayerPainter): HeaderCanvas | null {
   let inkStale = false;
   let inkWanted = false;
   // Set once reading the pixels has failed, e.g. for a tainted canvas.
-  let inkBlocked = false;
+  let inkBlocked = readerContext === null;
   // Set while the client router's view transition runs. A repaint then
   // draws the header as nothing, so the canvas keeps the bitmap it has,
   // at the size it has, until the transition is over.
@@ -409,11 +415,24 @@ export function mountHeaderCanvas(paint: LayerPainter): HeaderCanvas | null {
     const offsetX = Math.round(placement.offsetX * scale);
     const offsetY = Math.round(placement.offsetY * scale);
     context.reset();
-    if (inkWanted && (!ink || inkStale) && !inkBlocked && canvas.height > 0) {
+    if (
+      readerContext &&
+      inkWanted &&
+      (!ink || inkStale) &&
+      !inkBlocked &&
+      canvas.width > 0 &&
+      canvas.height > 0
+    ) {
       context.drawElementImage(header, offsetX, offsetY);
       try {
-        ink = context.getImageData(0, 0, canvas.width, canvas.height);
+        reader.width = canvas.width;
+        reader.height = canvas.height;
+        readerContext.drawImage(canvas, 0, 0);
+        ink = readerContext.getImageData(0, 0, reader.width, reader.height);
         inkStale = false;
+        // The copy is not needed until the next read.
+        reader.width = 0;
+        reader.height = 0;
       } catch (error) {
         // Without the pixels petals rest above the text, as they do where
         // HTML-in-Canvas is unsupported.

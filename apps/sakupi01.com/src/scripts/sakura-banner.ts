@@ -2230,7 +2230,12 @@ interface FlyingPetal extends LoosePetal {
  * releases what it holds, for when the canvas leaves the page.
  */
 export function startSakuraBanner(canvas: HTMLCanvasElement): () => void {
-  const context = canvas.getContext("2d");
+  // Chrome keeps a canvas created with this hint in main memory, not on the
+  // GPU. The banner is never read; the hint is there because Chrome paints a
+  // GPU canvas white, with a broken-canvas icon, while its context is lost.
+  // Every frame is computed here and copied in with `putImageData`, so the
+  // banner gains nothing from the GPU.
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
     return () => {};
   }
@@ -2440,7 +2445,15 @@ export function startSakuraBanner(canvas: HTMLCanvasElement): () => void {
     { signal: listeners.signal }
   );
 
-  draw(reducedMotion.matches ? STILL_SECONDS : 0);
+  const redraw = () =>
+    draw(reducedMotion.matches ? STILL_SECONDS : elapsedMs / 1000);
+  // A context that was lost comes back blank. Under reduced motion nothing
+  // else would draw the banner again.
+  canvas.addEventListener("contextrestored", redraw, {
+    signal: listeners.signal,
+  });
+
+  redraw();
 
   return () => {
     listeners.abort();
