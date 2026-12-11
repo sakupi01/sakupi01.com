@@ -5,7 +5,11 @@
 <style>
   .sakura-banner {
     background-color: var(--s-color-surface-raised);
-    block-size: clamp(18.75rem, 100svi / 2.8, 50svb);
+
+    /* The scene is 2.8 times as wide as it is tall. The banner keeps that
+       shape, so the whole scene shows at any width, out to the lighthouse at
+       its right edge; only a viewport too short for it crops the scene. */
+    block-size: min(100svi / 2.8, 50svb);
     overflow: clip;
   }
 
