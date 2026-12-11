@@ -114,7 +114,7 @@ BuriKaigi（やばい！2026 もある！何もスライド作ってない、や
 このフロントエンドカンファレンス２つの登壇は割と思想というか抽象的な話をしてしまったのですが、反響は大きく、「アドカレ書いててよかったなあ」という感じでした（来年も書くとはいってない）。
 
 <div style="display: grid; place-items: center;">
-<div style="width: 60%;">
+<div style="width: 60%; container-type: inline-size;">
 
 :::figure[フロントエンドカンファレンス北海道での登壇]
 ![フロントエンドカンファレンス北海道での登壇](../../../../assets/images/fec-h.png)
@@ -133,7 +133,7 @@ BuriKaigi（やばい！2026 もある！何もスライド作ってない、や
 GDE になってから１週間経たないうちに DevFest での登壇でした。「Web UI 2025 Updates & What's Coming!」というタイトルで、Container Queries や Customizable Select とそれに紐づいた 2025年の Web UI の主要アップデートを話しました。
 
 <div style="display: grid; place-items: center;">
-<div style="width: 50%;">
+<div style="width: 50%; container-type: inline-size;">
 
 :::figure[DevFest 2025 登壇]
 ![DevFest 2025 登壇](../../../../assets/images/devfest.png)
